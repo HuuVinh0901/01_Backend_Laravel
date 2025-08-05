@@ -16,9 +16,9 @@ class UserService
     {
         return $this->userRepository->searchUsers($keyword);
     }
-    public function getUserById(int $id): array
+    public function getUserByUuid(string $uuid): array
     {
-        $user = $this->userRepository->findWithRolesById($id);
+        $user = $this->userRepository->findWithRolesByUuid($uuid);
 
         if (!$user) {
             throw new \Exception('Không tìm thấy người dùng');
