@@ -1,0 +1,29 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\UserService;
+use App\Traits\ApiResponseTrait;
+use Illuminate\Http\Request;
+
+class UserController extends Controller
+{
+    use ApiResponseTrait;
+    protected $userService;
+
+
+    public function __construct(UserService $userService)
+    {
+        $this->userService = $userService;
+    }
+    public function index(Request $request)
+    {
+        try {
+            $result = $this->userService->getAllUsers($request->keyword);
+
+            return $this->success($result, 'Thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 501);
+        }
+    }
+}

@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Repositories;
+
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 
@@ -8,5 +10,29 @@ class UserRepository implements UserRepositoryInterface
     public function findByEmail(string $email): ?User
     {
         return User::where('email', $email)->first();
+    }
+    public function searchUsers($keyword = null)
+    {
+        $query = User::query();
+
+        if ($keyword) {
+            $query->where('name', 'like', "%$keyword%")
+                ->orWhere('user_name', 'like', "%$keyword%")
+                ->orWhere('email', 'like', "%$keyword%");
+        }
+
+        $users = $query->paginate(5);
+
+        return [
+            'total' => $users->total(),
+            'per_page' => $users->perPage(),
+            'data' => $users->map(function ($user) {
+                return [
+                    'name' => $user->name,
+                    'user_name' => $user->user_name,
+                    'email' => $user->email,
+                ];
+            }),
+        ];
     }
 }
