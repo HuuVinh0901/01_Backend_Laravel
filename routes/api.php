@@ -21,5 +21,7 @@ Route::group([], function () {
 
         // Danh sách user 
         Route::get('/users', [UserController::class, 'index']);
+        //Chi tiết 1 user
+        Route::get('/users/{id}', [UserController::class, 'show']);
     });;
 });

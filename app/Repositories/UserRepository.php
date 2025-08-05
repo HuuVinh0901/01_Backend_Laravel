@@ -39,4 +39,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             }),
         ];
     }
+    public function findWithRolesById(int $id): ?User
+    {
+        return User::with('roles')->find($id);
+    }
 }

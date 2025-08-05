@@ -6,4 +6,5 @@ interface UserRepositoryInterface extends IBaseRepository
 {
     public function findByEmail(string $email): ?User;
     public function searchUsers($keyword = null);
+    public function findWithRolesById(int $id): ?User;
 }

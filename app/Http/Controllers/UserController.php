@@ -26,4 +26,13 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 501);
         }
     }
+    public function show(int $id)
+    {
+        try {
+            $user = $this->userService->getUserById($id);
+            return $this->success($user, 'Lấy thông tin người dùng thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
 }
