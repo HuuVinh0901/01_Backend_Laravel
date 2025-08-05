@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Services\AuthService;
+use App\Traits\ApiResponseTrait;
+use Illuminate\Http\Request;
+
+class AuthController extends Controller
+{
+    use ApiResponseTrait;
+    protected $authService;
+
+
+    public function __construct(AuthService $authService)
+    {
+        $this->authService = $authService;
+    }
+    public function login(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required|string',
+            'is_remember' => 'nullable|boolean',
+        ]);
+
+        try {
+            $result = $this->authService->login(
+                $request->only('email', 'password'),
+                $request->boolean('is_remember')
+            );
+
+            return $this->success($result, 'Đăng nhập thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 401);
+        }
+    }
+}
