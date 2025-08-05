@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Middleware\EnsureIsAdmin;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -13,7 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'admin' => EnsureIsAdmin::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (AuthenticationException $e, $request) {
@@ -22,5 +27,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 'message' => $e->getMessage(),
                 'result' => null,
             ], 401);
+        });
+
+        $exceptions->render(function (HttpException $e, $request) {
+            return response()->json([
+                'status' => $e->getStatusCode(),
+                'message' => $e->getMessage() ?: 'Error',
+                'result' => null,
+            ], $e->getStatusCode());
         });
     })->create();

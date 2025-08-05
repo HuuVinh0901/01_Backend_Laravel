@@ -10,13 +10,13 @@ class Role extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name','description'];
+    protected $fillable = ['name', 'description'];
 
     /**
      * Many-to-many relationship to users.
      */
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class);
+        return $this->belongsToMany(User::class, 'user_role');
     }
 }

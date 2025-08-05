@@ -5,11 +5,15 @@ namespace App\Repositories;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 
-class UserRepository implements UserRepositoryInterface
+class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
+    public function getModel(): string
+    {
+        return User::class;
+    }
     public function findByEmail(string $email): ?User
     {
-        return User::where('email', $email)->first();
+        return User::with('roles')->where('email', $email)->first();
     }
     public function searchUsers($keyword = null)
     {

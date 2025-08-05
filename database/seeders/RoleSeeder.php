@@ -14,9 +14,10 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['name' => 'admin', 'description' => 'Quản trị toàn hệ thống'],
-            ['name' => 'manager', 'description' => 'Quản lý trung cấp'],
-            ['name' => 'leader', 'description' => 'Trưởng nhóm, điều phối'],
+            ['name' => 'Admin', 'description' => 'Quản trị toàn hệ thống'],
+            ['name' => 'Manager', 'description' => 'Quản lý trung cấp'],
+            ['name' => 'Leader', 'description' => 'Trưởng nhóm, điều phối'],
+            ['name' => 'Member', 'description' => 'Thành viên'],
         ];
 
         foreach ($roles as $role) {
