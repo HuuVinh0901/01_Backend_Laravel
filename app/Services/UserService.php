@@ -32,4 +32,12 @@ class UserService
             'roles' => $user->roles->pluck('name')->toArray(),
         ];
     }
+    public function deleteUserByUuid(string $uuid): void
+    {
+        $deleted = $this->userRepository->deleteByUuid($uuid);
+
+        if (!$deleted) {
+            throw new \Exception('Không tìm thấy người dùng để xóa');
+        }
+    }
 }

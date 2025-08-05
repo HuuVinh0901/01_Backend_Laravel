@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Repositories;
 
 use App\Repositories\Interfaces\IBaseRepository;
@@ -43,8 +44,14 @@ abstract class BaseRepository implements IBaseRepository
         return $model;
     }
 
-    public function deleteById(int $id)
+    public function deleteByUuid(string $uuid): bool
     {
-        return $this->model->destroy($id);
+        $model = $this->model->where('uuid', $uuid)->first();
+
+        if (!$model) {
+            return false;
+        }
+
+        return $model->delete();
     }
 }

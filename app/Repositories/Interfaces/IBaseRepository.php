@@ -6,5 +6,6 @@ interface IBaseRepository
     public function findById(int $id);
     public function create(array $data);
     public function update(int $id, array $data);
-    public function deleteById(int $id);
+    // public function deleteById(int $id);
+     public function deleteByUuid(string $uuid);
 }

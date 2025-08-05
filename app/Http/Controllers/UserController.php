@@ -35,4 +35,13 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 404);
         }
     }
+    public function destroy(string $uuid)
+    {
+        try {
+            $this->userService->deleteUserByUuid($uuid);
+            return $this->success(null, 'Xóa người dùng thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
 }
