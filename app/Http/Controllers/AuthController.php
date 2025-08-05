@@ -35,4 +35,22 @@ class AuthController extends Controller
             return $this->error($e->getMessage(), 401);
         }
     }
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
+            'role_id' => 'required|exists:roles,id',
+            'user_name' => 'required|string|unique:users',
+        ]);
+
+        try {
+            $user = $this->authService->register($validated);
+
+            return $this->success($user, 'Đăng ký thành công', 201);
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
 }
