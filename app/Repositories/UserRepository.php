@@ -25,7 +25,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 ->orWhere('email', 'like', "%$keyword%");
         }
 
-        $users = $query->paginate(5);
+        $users = $query->paginate(10);
 
         return [
             'total' => $users->total(),

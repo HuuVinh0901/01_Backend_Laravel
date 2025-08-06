@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureIsAdmin;
 use App\Http\Middleware\EnsureOwnerOrAdmin;
@@ -28,5 +29,6 @@ Route::group([], function () {
         Route::get('/user', fn(Request $request) => $request->user());
         Route::get('/users', [UserController::class, 'index']);
         Route::get('/users/{uuid}', [UserController::class, 'show']);
+        Route::get('/products', [ProductController::class, 'index']);
     });
 });
