@@ -4,8 +4,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
-use App\Http\Middleware\EnsureIsAdmin;
-use App\Http\Middleware\EnsureOwnerOrAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -34,7 +32,9 @@ Route::group([], function () {
         // Top người mua (admin/manager)
         Route::get('/top-buyers', [UserController::class, 'topBuyers'])
             ->middleware('permission:statistic.view');
-
+        //Top sản phẩm bán chạy (admin/manager)
+        Route::get('/top-selling-products', [OrdersController::class, 'topSellingProducts'])
+            ->middleware('permission:statistic.view');;
         // Ai cũng được
         Route::get('/user', fn(Request $request) => $request->user());
         Route::get('/users', [UserController::class, 'index'])

@@ -8,4 +8,5 @@ interface UserRepositoryInterface extends IBaseRepository
     public function searchUsers($keyword = null);
     public function findWithRolesByUuid(string $uuid): ?User;
     public function getTopBuyers();
+    
 }
