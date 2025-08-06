@@ -44,4 +44,23 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 500);
         }
     }
+    public function update(Request $request, string $uuid)
+    {
+        logger('User info: ' . json_encode([
+            $request,
+        ]));
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'username' => 'nullable|string|min:3|max:20|unique:users,username,' . $uuid . ',uuid',
+            'email'    => 'nullable|email|unique:users,email,' . $uuid . ',uuid',
+            'password' => 'nullable|string|min:6|max:20|regex:/[A-Z]/',
+        ]);
+        try {
+            $updatedUser = $this->userService->updateUserByUuid($uuid, $validated);
+
+            return $this->success($updatedUser, 'Cập nhật thành công', 200);
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
 }

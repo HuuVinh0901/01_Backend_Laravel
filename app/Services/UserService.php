@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserService
 {
@@ -39,5 +40,15 @@ class UserService
         if (!$deleted) {
             throw new \Exception('Không tìm thấy người dùng để xóa');
         }
+    }
+    public function updateUserByUuid(string $uuid, array $data)
+    {
+        $user = $this->userRepository->update($uuid, $data);
+
+        if (!$user) {
+            throw new NotFoundHttpException('Không tìm thấy user để cập nhật');
+        }
+
+        return $user;
     }
 }
