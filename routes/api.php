@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureIsAdmin;
@@ -18,6 +19,8 @@ Route::group([], function () {
         Route::middleware(EnsureIsAdmin::class)->group(function () {
             Route::post('/register', [AuthController::class, 'register']);
             Route::delete('/users/{uuid}', [UserController::class, 'destroy']);
+            Route::get('/orders', [OrdersController::class, 'index']);
+            Route::get('/top-buyers', [UserController::class, 'topBuyers']);
         });
 
         // admin hoặc chính mình

@@ -4,11 +4,14 @@ namespace App\Providers;
 
 use App\Repositories\BaseRepository;
 use App\Repositories\Interfaces\IBaseRepository;
+use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
+use App\Services\OrderService;
 use App\Services\ProductService;
 use App\Services\UserService;
 
@@ -28,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         // Repositories
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
+        $this->app->bind(OrderRepositoryInterface::class, OrderRepository::class);
 
         // Services
         $this->app->bind(AuthService::class, function ($app) {
@@ -39,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(ProductService::class, function ($app) {
             return new ProductService($app->make(ProductRepositoryInterface::class));
+        });
+        $this->app->bind(OrderService::class, function ($app) {
+            return new OrderService($app->make(OrderRepositoryInterface::class));
         });
     }
 

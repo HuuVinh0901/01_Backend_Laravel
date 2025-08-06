@@ -63,4 +63,15 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 500);
         }
     }
+    public function topBuyers(Request $request)
+    {
+        try {
+            $perPage = $request->query('per_page', 10); 
+            $topBuyers = $this->userService->getTopBuyers($perPage);
+
+            return $this->success($topBuyers, 'Thành công', 200);
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
 }
