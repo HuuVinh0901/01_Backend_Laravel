@@ -26,7 +26,8 @@ class AuthService
             ]);
         }
 
-        $token = $user->createToken('api_token')->plainTextToken;
+        $tokenResult = $user->createToken('api_token', [], now()->addHours(2));
+        $token = $tokenResult->plainTextToken;
 
         return [
             'token' => $token,

@@ -53,9 +53,9 @@ class User extends Authenticatable
     /**
      * Many-to-many relationship to roles.
      */
-    public function roles(): BelongsToMany
+    public function roles()
     {
-        return $this->belongsToMany(Role::class, 'user_role');
+        return $this->belongsToMany(Role::class, 'user_role')->withTimestamps();
     }
     /**
      * Check if user has a specific role by name.
@@ -77,5 +77,12 @@ class User extends Authenticatable
     public function orders(): HasMany
     {
         return $this->hasMany(Orders::class, 'user_id');
+    }
+    public function hasPermission(string $permissionName): bool
+    {
+        return $this->roles
+            ->flatMap(fn($role) => $role->permissions)
+            ->pluck('name')
+            ->contains($permissionName);
     }
 }

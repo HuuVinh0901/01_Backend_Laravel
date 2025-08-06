@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\EnsureIsAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -17,8 +18,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'admin' => EnsureIsAdmin::class,
-            'ownerOrAdmin' => EnsureIsAdmin::class,
+            // 'admin' => EnsureIsAdmin::class,
+            // 'ownerOrAdmin' => EnsureIsAdmin::class,
+            'permission'=> CheckPermission::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

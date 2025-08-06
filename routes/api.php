@@ -15,23 +15,33 @@ Route::group([], function () {
     //ĐÃ ĐĂNG NHẬP
     Route::middleware('auth:sanctum')->group(function () {
 
-        // chỉ admin
-        Route::middleware(EnsureIsAdmin::class)->group(function () {
-            Route::post('/register', [AuthController::class, 'register']);
-            Route::delete('/users/{uuid}', [UserController::class, 'destroy']);
-            Route::get('/orders', [OrdersController::class, 'index']);
-            Route::get('/top-buyers', [UserController::class, 'topBuyers']);
-        });
+        // Chỉ admin được tạo user
+        Route::post('/register', [AuthController::class, 'register'])
+            ->middleware('permission:user.create');
 
-        // admin hoặc chính mình
-        Route::middleware(EnsureOwnerOrAdmin::class)->group(function () {
-            Route::put('/users/{uuid}', [UserController::class, 'update']);
-        });
+        // Xóa user (admin hoặc chính mình)
+        Route::delete('/users/{uuid}', [UserController::class, 'destroy'])
+            ->middleware('permission:user.delete|user.delete.self');
 
-        // tất cả user
+        // Sửa user (admin hoặc chính mình)
+        Route::put('/users/{uuid}', [UserController::class, 'update'])
+            ->middleware('permission:user.update|user.update.self');
+
+        // Xem danh sách order (chỉ admin/manager)
+        Route::get('/orders', [OrdersController::class, 'index'])
+            ->middleware('permission:order.view');
+
+        // Top người mua (admin/manager)
+        Route::get('/top-buyers', [UserController::class, 'topBuyers'])
+            ->middleware('permission:statistic.view');
+
+        // Ai cũng được
         Route::get('/user', fn(Request $request) => $request->user());
-        Route::get('/users', [UserController::class, 'index']);
-        Route::get('/users/{uuid}', [UserController::class, 'show']);
-        Route::get('/products', [ProductController::class, 'index']);
+        Route::get('/users', [UserController::class, 'index'])
+            ->middleware('permission:user.index');
+        Route::get('/users/{uuid}', [UserController::class, 'show'])
+            ->middleware('permission:user.view|user.view.self');
+        Route::get('/products', [ProductController::class, 'index'])
+            ->middleware('permission:product.index');
     });
 });

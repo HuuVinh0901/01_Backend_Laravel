@@ -50,8 +50,6 @@ class UserSeeder extends Seeder
                 $user->roles()->attach($roles['Admin']->id);
             } elseif ($index === 1) {
                 $user->roles()->attach($roles['Manager']->id);
-            } elseif ($index === 2) {
-                $user->roles()->attach($roles['Leader']->id);
             } else {
                 $user->roles()->attach($roles['Member']->id);
             }

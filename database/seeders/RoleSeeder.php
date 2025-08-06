@@ -16,7 +16,6 @@ class RoleSeeder extends Seeder
         $roles = [
             ['name' => 'Admin', 'description' => 'Quản trị toàn hệ thống'],
             ['name' => 'Manager', 'description' => 'Quản lý trung cấp'],
-            ['name' => 'Leader', 'description' => 'Trưởng nhóm, điều phối'],
             ['name' => 'Member', 'description' => 'Thành viên'],
         ];
 
