@@ -31,16 +31,25 @@ abstract class BaseRepository implements IBaseRepository
     {
         return $this->model->find($id);
     }
-
+    public function findByUuid(string $uuid)
+    {
+        return $this->model->where('uuid', $uuid)->first();
+    }
     public function create(array $data)
     {
         return $this->model->create($data);
     }
 
-    public function update(int $id, array $data)
+    public function update(string $uuid, array $data)
     {
-        $model = $this->findById($id);
+        $model = $this->model->where('uuid', $uuid)->first();
+
+        if (!$model) {
+            return null;
+        }
+
         $model->update($data);
+
         return $model;
     }
 
