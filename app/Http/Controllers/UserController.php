@@ -26,13 +26,22 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 501);
         }
     }
-    public function show(int $id)
+    public function show(string $uuid)
     {
         try {
-            $user = $this->userService->getUserById($id);
+            $user = $this->userService->getUserByUuid($uuid);
             return $this->success($user, 'Lấy thông tin người dùng thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 404);
+        }
+    }
+    public function destroy(string $uuid)
+    {
+        try {
+            $this->userService->deleteUserByUuid($uuid);
+            return $this->success(null, 'Xóa người dùng thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
         }
     }
 }

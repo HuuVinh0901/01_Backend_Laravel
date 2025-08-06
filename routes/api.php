@@ -7,12 +7,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::group([], function () {
-    // Route để đăng nhập
+    // Đăng nhập
     Route::post('/login', [AuthController::class, 'login'])->name('login');
-    //Đăng kí
+    // QUYỀN ADMIN
     Route::middleware(['auth:sanctum', EnsureIsAdmin::class])->group(function () {
+        //Đăng kí
         Route::post('/register', [AuthController::class, 'register']);
+        //Xóa user
+        Route::delete('/users/{uuid}', [UserController::class, 'destroy']);
     });
+    //ĐÃ ĐĂNG NHẬP
     Route::middleware('auth:sanctum')->group(function () {
         // Lấy thông tin user đã đăng nhập
         Route::get('/user', function (Request $request) {
@@ -22,6 +26,6 @@ Route::group([], function () {
         // Danh sách user 
         Route::get('/users', [UserController::class, 'index']);
         //Chi tiết 1 user
-        Route::get('/users/{id}', [UserController::class, 'show']);
+        Route::get('/users/{uuid}', [UserController::class, 'show']);
     });;
 });
