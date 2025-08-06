@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Services;
+
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 
 class OrderService
@@ -13,5 +15,9 @@ class OrderService
     public function getAllOrders()
     {
         return $this->orderRepository->getAllWithDetails();
+    }
+    public function getTopSellingProducts(int $limit = 10)
+    {
+        return $this->orderRepository->getTopSellingProducts($limit);
     }
 }

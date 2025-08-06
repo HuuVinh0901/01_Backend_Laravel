@@ -1,9 +1,10 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Services\OrderService;
 use App\Traits\ApiResponseTrait;
-
+use Illuminate\Http\Request;
 class OrdersController extends Controller
 {
     use ApiResponseTrait;
@@ -20,6 +21,17 @@ class OrdersController extends Controller
             $data = $this->orderService->getAllOrders();
 
             return $this->success($data, 'Thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 501);
+        }
+    }
+    public function topSellingProducts(Request $request)
+    {
+        try {
+            $limit = $request->input('limit', 10); 
+            $products = $this->orderService->getTopSellingProducts($limit);
+
+            return $this->success($products, 'Thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 501);
         }
