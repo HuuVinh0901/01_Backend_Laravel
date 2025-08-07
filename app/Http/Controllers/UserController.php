@@ -35,6 +35,16 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 404);
         }
     }
+    public function me(Request $request)
+    {
+        try {
+            $user = $this->userService->getCurrentUser($request);
+            return $this->success($user, 'Lấy thông tin người dùng thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
+    
     public function destroy(string $uuid)
     {
         try {
@@ -66,7 +76,7 @@ class UserController extends Controller
     public function topBuyers(Request $request)
     {
         try {
-            $perPage = $request->query('per_page', 10); 
+            $perPage = $request->query('per_page', 10);
             $topBuyers = $this->userService->getTopBuyers($perPage);
 
             return $this->success($topBuyers, 'Thành công', 200);

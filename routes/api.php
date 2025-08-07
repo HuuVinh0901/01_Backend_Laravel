@@ -4,8 +4,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
-use App\Http\Middleware\EnsureIsAdmin;
-use App\Http\Middleware\EnsureOwnerOrAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -14,7 +12,8 @@ Route::group([], function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     //ĐÃ ĐĂNG NHẬP
     Route::middleware('auth:sanctum')->group(function () {
-
+        //Đăng xuất
+        Route::post('/logout', [AuthController::class, 'logout']);
         // Chỉ admin được tạo user
         Route::post('/register', [AuthController::class, 'register'])
             ->middleware('permission:user.create');
@@ -23,6 +22,8 @@ Route::group([], function () {
         Route::delete('/users/{uuid}', [UserController::class, 'destroy'])
             ->middleware('permission:user.delete|user.delete.self');
 
+        Route::get('/me', [UserController::class, 'me'])
+            ->middleware('permission:user.view.self');
         // Sửa user (admin hoặc chính mình)
         Route::put('/users/{uuid}', [UserController::class, 'update'])
             ->middleware('permission:user.update|user.update.self');
@@ -34,7 +35,9 @@ Route::group([], function () {
         // Top người mua (admin/manager)
         Route::get('/top-buyers', [UserController::class, 'topBuyers'])
             ->middleware('permission:statistic.view');
-
+        //Top sản phẩm bán chạy (admin/manager)
+        Route::get('/top-selling-products', [OrdersController::class, 'topSellingProducts'])
+            ->middleware('permission:statistic.view');;
         // Ai cũng được
         Route::get('/user', fn(Request $request) => $request->user());
         Route::get('/users', [UserController::class, 'index'])
