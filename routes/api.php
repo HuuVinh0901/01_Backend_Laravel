@@ -12,7 +12,8 @@ Route::group([], function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     //ĐÃ ĐĂNG NHẬP
     Route::middleware('auth:sanctum')->group(function () {
-
+        //Đăng xuất
+        Route::post('/logout', [AuthController::class, 'logout']);
         // Chỉ admin được tạo user
         Route::post('/register', [AuthController::class, 'register'])
             ->middleware('permission:user.create');
@@ -21,6 +22,8 @@ Route::group([], function () {
         Route::delete('/users/{uuid}', [UserController::class, 'destroy'])
             ->middleware('permission:user.delete|user.delete.self');
 
+        Route::get('/me', [UserController::class, 'me'])
+            ->middleware('permission:user.view.self');
         // Sửa user (admin hoặc chính mình)
         Route::put('/users/{uuid}', [UserController::class, 'update'])
             ->middleware('permission:user.update|user.update.self');

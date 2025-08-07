@@ -53,4 +53,16 @@ class AuthController extends Controller
             return $this->error($e->getMessage(), 500);
         }
     }
+    public function logout(Request $request)
+    {
+        try {
+            // currentAccessToken() trả về một 
+            // instance của PersonalAccessToken, đối tượng này có method delete()
+            $request->user()->currentAccessToken()->delete();
+
+            return $this->success('Đăng xuất thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -23,26 +24,31 @@ class CheckPermission
 
         /** @var \App\Models\User $user */
         $user = auth('sanctum')->user();
-        $user->loadMissing('roles.permissions'); 
+        $user->loadMissing('roles.permissions');
 
         $permissionList = explode('|', $permissions);
 
         foreach ($permissionList as $permission) {
             $permission = trim($permission);
 
-            // Nếu là .self thì kiểm tra uuid route
+            // Nếu là quyền kiểu .self
             if (str_ends_with($permission, '.self')) {
-                $basePermission = str_replace('.self', '', $permission);
-
-                if ($user->hasPermission($basePermission)) {
-                    // So sánh uuid route với uuid user
+                // Kiểm tra đúng tên quyền trong DB là có .self luôn!
+                if ($user->hasPermission($permission)) {
                     $routeUuid = $request->route('uuid');
-                    if ($user->uuid === $routeUuid) {
+
+                    // Nếu route có uuid, kiểm tra trùng với uuid user
+                    if ($routeUuid) {
+                        if ($user->uuid === $routeUuid) {
+                            return $next($request);
+                        }
+                    } else {
+                        // Nếu không có uuid (ví dụ /me)
                         return $next($request);
                     }
                 }
             } else {
-                // Nếu có permission bình thường thì cho qua
+                // Quyền thông thường (không có .self)
                 if ($user->hasPermission($permission)) {
                     return $next($request);
                 }
