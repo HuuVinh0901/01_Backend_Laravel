@@ -89,12 +89,6 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
                             $productId = $product->id;
                             $attributeId = $attribute->id;
 
-                            // \Log::info("Updating attribute value", [
-                            //     'product_id' => $productId,
-                            //     'attribute_id' => $attributeId,
-                            //     'value' => $value,
-                            // ]);
-
                             // Cập nhật nếu tồn tại bản ghi
                             $updatedRows = ProductAttributeValue::where('product_id', $productId)
                                 ->where('attribute_id', $attributeId)

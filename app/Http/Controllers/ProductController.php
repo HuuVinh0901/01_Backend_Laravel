@@ -35,7 +35,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0.01',
             'description' => 'nullable|string',
             'attributes' => 'nullable|array',
-            'attributes.*' => 'nullable|string|max:255',
+            'attributes.*' => 'required|string|max:255',
             'image' => 'nullable|image|max:2048', 
         ]);
 
