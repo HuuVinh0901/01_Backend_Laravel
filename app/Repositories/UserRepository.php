@@ -26,20 +26,22 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 ->orWhere('user_name', 'like', "%$keyword%")
                 ->orWhere('email', 'like', "%$keyword%");
         }
+        //Sắp xếp tên
+        $query->orderBy('name', 'asc');
 
         $users = $query->paginate(10);
 
         // Gắn lại định dạng từng user
         $users->getCollection()->transform(function ($user) {
             return [
-                'uuid'=>$user->uuid,
+                'uuid' => $user->uuid,
                 'name' => $user->name,
                 'user_name' => $user->user_name,
                 'email' => $user->email,
             ];
         });
 
-        return $users; 
+        return $users;
     }
 
     public function findWithRolesByUuid(string $uuid): ?User
