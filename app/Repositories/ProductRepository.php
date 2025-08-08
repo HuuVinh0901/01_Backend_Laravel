@@ -3,8 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\Product;
+use App\Models\ProductAttributeValue;
 use App\Repositories\BaseRepository;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
+use Illuminate\Support\Facades\DB;
+
+use function Illuminate\Log\log;
 
 class ProductRepository extends BaseRepository implements ProductRepositoryInterface
 {
@@ -24,7 +28,6 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
                     });
             });
         }
-
         // Sắp xếp theo tên sản phẩm tăng dần
         $query->orderBy('product_name', 'asc');
 
@@ -43,11 +46,75 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
                 'product_name' => $product->product_name,
                 'category' => $product->category ? $product->category->category_name : null,
                 'price' => number_format($product->price, 2, '.', ''),
+                'description' => $product->description,
                 'attributes' => $attributes,
-                'quantity'=>$product->quantity
+                'quantity' => $product->quantity
             ];
         });
 
         return $products;
+    }
+    public function updateProduct(int $id, array $data, ?string $imagePath = null)
+    {
+        return DB::transaction(function () use ($id, $data, $imagePath) {
+            // Tìm sản phẩm, nếu không tìm thấy sẽ ném lỗi NotFound
+            $product = $this->model->findOrFail($id);
+
+            // Cập nhật các trường cơ bản nếu có trong $data
+            $product->quantity = $data['quantity'] ?? $product->quantity;
+            $product->price = $data['price'] ?? $product->price;
+            $product->description = $data['description'] ?? $product->description;
+
+            if ($imagePath) {
+                $product->image = $imagePath;
+            }
+
+            $product->save();
+
+            // Kiểm tra xem sản phẩm có category hay không để tránh lỗi gọi thuộc tính null
+            if (!$product->category) {
+                throw new \Exception("Sản phẩm chưa có danh mục hợp lệ.");
+            }
+
+            // Cập nhật attribute values nếu có
+            if (isset($data['attributes']) && is_array($data['attributes'])) {
+                foreach ($data['attributes'] as $attributeName => $value) {
+                    // Lấy attribute theo tên và category_id của sản phẩm
+                    $attribute = $product->category->attributes()
+                        ->where('attribute_name', $attributeName)
+                        ->first();
+
+                    if ($attribute) {
+                        if ($attribute) {
+                            $productId = $product->id;
+                            $attributeId = $attribute->id;
+
+                            // \Log::info("Updating attribute value", [
+                            //     'product_id' => $productId,
+                            //     'attribute_id' => $attributeId,
+                            //     'value' => $value,
+                            // ]);
+
+                            // Cập nhật nếu tồn tại bản ghi
+                            $updatedRows = ProductAttributeValue::where('product_id', $productId)
+                                ->where('attribute_id', $attributeId)
+                                ->update(['value' => $value]);
+
+                            if (!$updatedRows) {
+                                // Nếu không update được bản ghi nào, tạo mới
+                                ProductAttributeValue::create([
+                                    'product_id' => $productId,
+                                    'attribute_id' => $attributeId,
+                                    'value' => $value,
+                                ]);
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Load lại quan hệ trả về
+            return $product->load('category', 'attributeValues.attribute');
+        });
     }
 }
