@@ -7,6 +7,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -20,7 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             // 'admin' => EnsureIsAdmin::class,
             // 'ownerOrAdmin' => EnsureIsAdmin::class,
-            'permission'=> CheckPermission::class
+            'permission' => CheckPermission::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
@@ -31,7 +32,14 @@ return Application::configure(basePath: dirname(__DIR__))
                 'result' => null,
             ], 401);
         });
-
+        $exceptions->render(function (ValidationException $e, $request) {
+            return response()->json([
+                'status' => 422,
+                'message' => 'Dữ liệu không hợp lệ',
+                'errors' => $e->errors(),
+                'result' => null,
+            ], 422);
+        });
         $exceptions->render(function (HttpException $e, $request) {
             return response()->json([
                 'status' => $e->getStatusCode(),
