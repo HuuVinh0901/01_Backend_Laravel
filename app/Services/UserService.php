@@ -59,13 +59,19 @@ class UserService
     }
     public function getCurrentUser(Request $request)
     {
-        $user = $request->user()->load('roles'); 
+        // Eager load roles và permissions của role đó
+        $user = $request->user()->load('roles.permissions');
 
         return [
-            'user_name' => $user->user_name,
-            'name' => $user->name,
-            'email' => $user->email,
-            'roles' => $user->roles->pluck('name'), 
+            'id' => $user->id,
+            'user_name'   => $user->user_name,
+            'name'        => $user->name,
+            'email'       => $user->email,
+            'roles'       => $user->roles->pluck('name'),
+            'permissions' => $user->roles
+                ->flatMap(fn($role) => $role->permissions->pluck('name'))
+                ->unique()
+                ->values(),
         ];
     }
 }
