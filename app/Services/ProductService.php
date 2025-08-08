@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Services;
 
 use App\Repositories\Interfaces\ProductRepositoryInterface;
@@ -11,20 +12,9 @@ class ProductService
     {
         $this->productRepository = $productRepository;
     }
-    public function getAllProductsWithAttributes()
+    public function searchProducts($keyword = null)
     {
-        $products = $this->productRepository->getAllWithAttributes();
-
-        return $products->map(function ($product) {
-            return [
-                'id' => $product->id,
-                'product_name' => $product->product_name,
-                'category' => $product->category->category_name ?? null,
-                'price' => $product->price,
-                'attributes' => $product->attributeValues->mapWithKeys(function ($attrVal) {
-                    return [$attrVal->attribute->attribute_name => $attrVal->value];
-                }),
-            ];
-        });
+        $products = $this->productRepository->searchProducts($keyword);
+        return $products;
     }
 }

@@ -4,5 +4,5 @@ use App\Repositories\Interfaces\IBaseRepository;
 
 interface ProductRepositoryInterface extends IBaseRepository
 {
-     public function getAllWithAttributes();
+     public function searchProducts($keyword = null);
 }
