@@ -60,10 +60,9 @@ class UserController extends Controller
             $request,
         ]));
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'username' => 'nullable|string|min:3|max:20|unique:users,username,' . $uuid . ',uuid',
+            'name' => 'string|max:255',
+            'user_name' => 'nullable|string|min:3|max:20|unique:users,user_name,' . $uuid . ',uuid',
             'email'    => 'nullable|email|unique:users,email,' . $uuid . ',uuid',
-            'password' => 'nullable|string|min:6|max:20|regex:/[A-Z]/',
         ]);
         try {
             $updatedUser = $this->userService->updateUserByUuid($uuid, $validated);
