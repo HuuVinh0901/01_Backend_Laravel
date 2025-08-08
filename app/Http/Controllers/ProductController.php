@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Http\Controllers\Controller;
 use App\Services\ProductService;
 use App\Traits\ApiResponseTrait;
@@ -23,6 +25,29 @@ class ProductController extends Controller
             return $this->success($data, 'Thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 501);
+        }
+    }
+    public function update(Request $request, $id)
+    {
+        // Validate dữ liệu gửi lên
+        $request->validate([
+            'quantity' => 'required|integer|min:0',
+            'price' => 'required|numeric|min:0.01',
+            'description' => 'nullable|string',
+            'attributes' => 'nullable|array',
+            'attributes.*' => 'nullable|string|max:255',
+            'image' => 'nullable|image|max:2048', 
+        ]);
+
+        try {
+            $data = $request->only(['quantity', 'price', 'description', 'attributes']);
+            $imageFile = $request->file('image');
+
+            $updatedProduct = $this->productService->updateProduct($id, $data, $imageFile);
+
+            return $this->success($updatedProduct, 'Cập nhật sản phẩm thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
         }
     }
 }
