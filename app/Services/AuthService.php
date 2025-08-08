@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,8 @@ class AuthService
             ]);
         }
 
-        $token = $user->createToken('api_token')->plainTextToken;
+        $tokenResult = $user->createToken('api_token', [], now()->addHours(2));
+        $token = $tokenResult->plainTextToken;
 
         return [
             'token' => $token,
@@ -67,4 +69,5 @@ class AuthService
             ];
         });
     }
+   
 }

@@ -15,8 +15,14 @@ class Role extends Model
     /**
      * Many-to-many relationship to users.
      */
-    public function users(): BelongsToMany
+    public function users()
     {
-        return $this->belongsToMany(User::class, 'user_role');
+        return $this->belongsToMany(User::class, 'user_role')->withTimestamps();
+    }
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class)
+            ->using(PermissionRole::class)
+            ->withTimestamps();
     }
 }

@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Repositories\Interfaces\UserRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserService
@@ -50,5 +52,26 @@ class UserService
         }
 
         return $user;
+    }
+    public function getTopBuyers(int $perPage = 10): LengthAwarePaginator
+    {
+        return $this->userRepository->getTopBuyers($perPage);
+    }
+    public function getCurrentUser(Request $request)
+    {
+        // Eager load roles và permissions của role đó
+        $user = $request->user()->load('roles.permissions');
+
+        return [
+            'uuid' => $user->uuid,
+            'user_name'   => $user->user_name,
+            'name'        => $user->name,
+            'email'       => $user->email,
+            'roles'       => $user->roles->pluck('name'),
+            'permissions' => $user->roles
+                ->flatMap(fn($role) => $role->permissions->pluck('name'))
+                ->unique()
+                ->values(),
+        ];
     }
 }

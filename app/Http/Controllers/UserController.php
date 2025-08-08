@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\UserService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -35,6 +36,16 @@ class UserController extends Controller
             return $this->error($e->getMessage(), 404);
         }
     }
+    public function me(Request $request)
+    {
+        try {
+            $user = $this->userService->getCurrentUser($request);
+            return $this->success($user, 'Lấy thông tin người dùng thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
+
     public function destroy(string $uuid)
     {
         try {
@@ -46,19 +57,31 @@ class UserController extends Controller
     }
     public function update(Request $request, string $uuid)
     {
-        logger('User info: ' . json_encode([
-            $request,
-        ]));
+        // Validate, nếu lỗi Laravel tự quăng ValidationException
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'username' => 'nullable|string|min:3|max:20|unique:users,username,' . $uuid . ',uuid',
-            'email'    => 'nullable|email|unique:users,email,' . $uuid . ',uuid',
-            'password' => 'nullable|string|min:6|max:20|regex:/[A-Z]/',
+            'name' => 'string|max:255',
+            'user_name' => 'nullable|string|min:3|max:20|unique:users,user_name,' . $uuid . ',uuid',
+            'email' => 'nullable|email|unique:users,email,' . $uuid . ',uuid',
         ]);
+
         try {
             $updatedUser = $this->userService->updateUserByUuid($uuid, $validated);
 
             return $this->success($updatedUser, 'Cập nhật thành công', 200);
+        } catch (\Throwable $e) {
+            // Bắt lỗi server hoặc business logic khác
+            return $this->error($e->getMessage(), 500);
+        }
+    }
+
+
+    public function topBuyers(Request $request)
+    {
+        try {
+            $perPage = $request->query('per_page', 10);
+            $topBuyers = $this->userService->getTopBuyers($perPage);
+
+            return $this->success($topBuyers, 'Thành công', 200);
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 500);
         }
