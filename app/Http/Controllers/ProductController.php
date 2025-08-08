@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Services\ProductService;
 use App\Traits\ApiResponseTrait;
+use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
@@ -14,10 +15,10 @@ class ProductController extends Controller
     {
         $this->productService = $productService;
     }
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $data = $this->productService->getAllProductsWithAttributes();
+            $data = $this->productService->searchProducts($request->keyword);
 
             return $this->success($data, 'Thành công');
         } catch (\Throwable $e) {
