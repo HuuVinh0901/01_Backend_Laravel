@@ -17,7 +17,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     {
         return User::with('roles')->where('email', $email)->first();
     }
-    public function searchUsers($keyword = null)
+    public function searchUsers($keyword = null): LengthAwarePaginator
     {
         $query = User::query();
 
@@ -29,18 +29,18 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
         $users = $query->paginate(10);
 
-        return [
-            'total' => $users->total(),
-            'per_page' => $users->perPage(),
-            'data' => $users->map(function ($user) {
-                return [
-                    'name' => $user->name,
-                    'user_name' => $user->user_name,
-                    'email' => $user->email,
-                ];
-            }),
-        ];
+        // Gắn lại định dạng từng user
+        $users->getCollection()->transform(function ($user) {
+            return [
+                'name' => $user->name,
+                'user_name' => $user->user_name,
+                'email' => $user->email,
+            ];
+        });
+
+        return $users; 
     }
+
     public function findWithRolesByUuid(string $uuid): ?User
     {
         return User::with('roles')->where('uuid', $uuid)->first();

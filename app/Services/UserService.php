@@ -59,11 +59,13 @@ class UserService
     }
     public function getCurrentUser(Request $request)
     {
-        $user = $request->user();
+        $user = $request->user()->load('roles'); 
+
         return [
-            'user_name'=>$user->user_name,
+            'user_name' => $user->user_name,
             'name' => $user->name,
             'email' => $user->email,
+            'roles' => $user->roles->pluck('name'), 
         ];
     }
 }
