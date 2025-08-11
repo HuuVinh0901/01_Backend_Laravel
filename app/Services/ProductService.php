@@ -28,4 +28,8 @@ class ProductService
 
         return $this->productRepository->updateProduct($id, $data, $imagePath);
     }
+    public function deleteProduct(int $id): bool
+    {
+        return $this->productRepository->delete($id);
+    }
 }

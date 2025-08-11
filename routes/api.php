@@ -40,7 +40,8 @@ Route::group([], function () {
             ->middleware('permission:product.index');
         Route::put('/products/{id}', [ProductController::class, 'update'])
             ->middleware('permission:product.update');
-
+        Route::delete('/products/{id}', [ProductController::class, 'destroy'])
+            ->middleware('permission:product.delete');
 
         // ORDER
         // Xem danh sách order (chỉ admin/manager)

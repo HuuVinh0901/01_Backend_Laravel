@@ -36,7 +36,7 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'attributes' => 'nullable|array',
             'attributes.*' => 'required|string|max:255',
-            'image' => 'nullable|image|max:2048', 
+            'image' => 'nullable|image|max:2048',
         ]);
 
         try {
@@ -48,6 +48,16 @@ class ProductController extends Controller
             return $this->success($updatedProduct, 'Cập nhật sản phẩm thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 500);
+        }
+    }
+    public function destroy($id)
+    {
+        try {
+            $this->productService->deleteProduct($id);
+
+            return $this->success(null, 'Xóa thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 501);
         }
     }
 }

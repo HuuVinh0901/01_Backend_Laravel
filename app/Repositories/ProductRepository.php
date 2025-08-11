@@ -111,4 +111,16 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             return $product->load('category', 'attributeValues.attribute');
         });
     }
+    public function delete(int $id): bool
+    {
+        return DB::transaction(function () use ($id) {
+            $product = Product::findOrFail($id);
+
+            // Xoá các thuộc tính liên quan
+            $product->attributeValues()->delete();
+
+            // Xoá sản phẩm
+            return $product->delete();
+        });
+    }
 }
