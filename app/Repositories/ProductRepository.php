@@ -48,7 +48,10 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
                 'price' => number_format($product->price, 2, '.', ''),
                 'description' => $product->description,
                 'attributes' => $attributes,
-                'quantity' => $product->quantity
+                'quantity' => $product->quantity,
+                'image' => $product->image
+                    ? asset('storage/products/' . $product->image)
+                    : asset('images/default-product.png')
             ];
         });
 
