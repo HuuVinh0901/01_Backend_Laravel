@@ -16,9 +16,9 @@ class OrderService
     {
         return $this->orderRepository->getAllWithDetails(10);
     }
-    public function getTopSellingProducts(int $limit = 10)
+    public function getTopSellingProducts(int $limit = 10,?string $keyword = null)
     {
-        $products = $this->orderRepository->getTopSellingProducts($limit);
+        $products = $this->orderRepository->getTopSellingProducts($limit,$keyword);
 
         // Map dữ liệu tại đây
         return $products->map(function ($product) {
@@ -35,9 +35,9 @@ class OrderService
             ];
         });
     }
-    public function getLeastSellingProducts(int $limit = 10)
+    public function getLeastSellingProducts(int $limit = 10,?string $keyword = null)
     {
-        $products = $this->orderRepository->getLeastSellingProducts($limit);
+        $products = $this->orderRepository->getLeastSellingProducts($limit,$keyword);
 
         // Map dữ liệu tại đây
         return $products->map(function ($product) {

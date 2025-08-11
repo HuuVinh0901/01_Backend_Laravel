@@ -29,8 +29,9 @@ class OrdersController extends Controller
     public function topSellingProducts(Request $request)
     {
         try {
+            $keyword = $request->query('keyword', null);
             $limit = $request->input('limit', 10);
-            $products = $this->orderService->getTopSellingProducts($limit);
+            $products = $this->orderService->getTopSellingProducts($limit,$keyword);
 
             return $this->success($products, 'Thành công');
         } catch (\Throwable $e) {
@@ -40,8 +41,9 @@ class OrdersController extends Controller
     public function getLeastSellingProducts(Request $request)
     {
         try {
+            $keyword = $request->query('keyword', null);
             $limit = $request->input('limit', 10);
-            $products = $this->orderService->getLeastSellingProducts($limit);
+            $products = $this->orderService->getLeastSellingProducts($limit,$keyword);
 
             return $this->success($products, 'Thành công');
         } catch (\Throwable $e) {
