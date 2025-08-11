@@ -5,7 +5,7 @@ namespace App\Repositories;
 use App\Models\User;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-
+use Illuminate\Support\Collection;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
 {
@@ -48,15 +48,49 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     {
         return User::with('roles')->where('uuid', $uuid)->first();
     }
-    public function getTopBuyers(int $perPage = 10): LengthAwarePaginator
+    // 1. Lấy top user mua nhiều đơn hàng nhất (tính theo số lượng sản phẩm đã mua)
+    public function getTopBuyersByQuantity(int $limit = 10, ?string $keyword = null): Collection
     {
-        return User::select('users.id', 'users.name', 'users.email')
+        $query = User::select('users.id', 'users.name', 'users.email')
             ->join('orders', 'users.id', '=', 'orders.user_id')
             ->join('order_details', 'orders.id', '=', 'order_details.order_id')
             ->groupBy('users.id', 'users.name', 'users.email')
-            ->selectRaw('SUM(order_details.quantity) as total_quantity')
-            ->selectRaw('SUM(order_details.subtotal) as total_spent')
-            ->orderByDesc('total_spent')
-            ->paginate($perPage);
+            ->selectRaw('SUM(order_details.quantity) as total_quantity');
+
+        if ($keyword) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('users.name', 'like', "%{$keyword}%")
+                    ->orWhere('users.user_name', 'like', "%{$keyword}%")
+                    ->orWhere('users.email', 'like', "%{$keyword}%");
+            });
+        }
+
+        return $query->orderByDesc('total_quantity')
+            ->limit($limit)
+            ->get();
+    }
+
+    // 2. Lấy top user mua nhiều tiền nhất (tính theo tổng tiền đã chi)
+
+
+    public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null): Collection
+    {
+        $query = User::select('users.id', 'users.name', 'users.email')
+            ->join('orders', 'users.id', '=', 'orders.user_id')
+            ->join('order_details', 'orders.id', '=', 'order_details.order_id')
+            ->groupBy('users.id', 'users.name', 'users.email')
+            ->selectRaw('SUM(order_details.subtotal) as total_spent');
+
+        if ($keyword) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('users.name', 'like', "%{$keyword}%")
+                    ->orWhere('users.user_name', 'like', "%{$keyword}%")
+                    ->orWhere('users.email', 'like', "%{$keyword}%");
+            });
+        }
+
+        return $query->orderByDesc('total_spent')
+            ->limit($limit)
+            ->get();
     }
 }

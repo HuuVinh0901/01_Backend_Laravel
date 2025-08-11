@@ -51,7 +51,9 @@ Route::group([], function () {
 
         //THỐNG KÊ
         // Top người mua (admin/manager)
-        Route::get('/top-buyers', [UserController::class, 'topBuyers'])
+        Route::get('/top-purchases', [UserController::class, 'getTopBuyersByQuantity'])
+            ->middleware('permission:statistic.view');
+        Route::get('/top-spent', [UserController::class, 'getTopBuyersBySpent'])
             ->middleware('permission:statistic.view');
         //Top sản phẩm bán chạy (admin/manager)
         Route::get('/top-selling-products', [OrdersController::class, 'topSellingProducts'])
