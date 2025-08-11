@@ -32,4 +32,8 @@ class ProductService
     {
         return $this->productRepository->delete($id);
     }
+    public function getProductDetails(int $id)
+    {
+        return $products = $this->productRepository->getProductDetailWithAttributes($id);
+    }
 }

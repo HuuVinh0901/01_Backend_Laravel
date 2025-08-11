@@ -60,4 +60,14 @@ class ProductController extends Controller
             return $this->error($e->getMessage(), 501);
         }
     }
+    public function getProductDetails($id)
+    {
+        try {
+            $data=$this->productService->getProductDetails($id);
+
+            return $this->success($data, 'Thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 501);
+        }
+    }
 }

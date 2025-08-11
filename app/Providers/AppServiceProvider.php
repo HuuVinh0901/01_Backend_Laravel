@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             return new ProductService($app->make(ProductRepositoryInterface::class));
         });
         $this->app->bind(OrderService::class, function ($app) {
-            return new OrderService($app->make(OrderRepositoryInterface::class));
+            return new OrderService($app->make(OrderRepositoryInterface::class), $app->make(ProductRepositoryInterface::class));
         });
     }
 
