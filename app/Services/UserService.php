@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserService
@@ -53,9 +54,14 @@ class UserService
 
         return $user;
     }
-    public function getTopBuyers(int $perPage = 10): LengthAwarePaginator
+    public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null)
     {
-        return $this->userRepository->getTopBuyers($perPage);
+        return $this->userRepository->getTopBuyersBySpent($limit, $keyword);
+    }
+
+    public function getTopBuyersByQuantity(int $limit = 10, ?string $keyword = null)
+    {
+        return $this->userRepository->getTopBuyersByQuantity($limit, $keyword);
     }
     public function getCurrentUser(Request $request)
     {

@@ -93,7 +93,7 @@ class ProductAttributeValueSeeder extends Seeder
             ['product_id' => 18, 'attribute_id' => 9, 'value' => 'Intel'],
 
             ['product_id' => 21, 'attribute_id' => 6, 'value' => '32GB'],
-            ['product_id' => 21, 'attribute_id' => 7, 'value' => '15 inches'],
+            ['product_id' => 21, 'attribute_id' => 7, 'value' => '15s inches'],
             ['product_id' => 21, 'attribute_id' => 8, 'value' => 'i5'],
             ['product_id' => 21, 'attribute_id' => 9, 'value' => 'Intel'],
         ];

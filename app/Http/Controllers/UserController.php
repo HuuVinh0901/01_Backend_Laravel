@@ -75,11 +75,27 @@ class UserController extends Controller
     }
 
 
-    public function topBuyers(Request $request)
+    public function getTopBuyersBySpent(Request $request)
     {
         try {
-            $perPage = $request->query('per_page', 10);
-            $topBuyers = $this->userService->getTopBuyers($perPage);
+            $keyword = $request->query('keyword', null);
+            $limit = (int) $request->query('limit', 10); // mặc định 10 nếu muốn
+
+            $topBuyers = $this->userService->getTopBuyersBySpent($limit, $keyword);
+
+            return $this->success($topBuyers, 'Thành công', 200);
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
+
+    public function getTopBuyersByQuantity(Request $request)
+    {
+        try {
+            $keyword = $request->query('keyword', null);
+            $limit = (int) $request->query('limit', 10);
+
+            $topBuyers = $this->userService->getTopBuyersByQuantity($limit, $keyword);
 
             return $this->success($topBuyers, 'Thành công', 200);
         } catch (\Throwable $e) {
