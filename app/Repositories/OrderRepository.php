@@ -48,10 +48,53 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     public function getTopSellingProducts(int $limit = 10)
     {
         return DB::table('order_details')
-            ->select('products.id', 'products.product_name', 'products.price', DB::raw('SUM(order_details.quantity) as total_quantity'))
+            ->select(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name',
+                DB::raw('SUM(order_details.quantity) as total_sales')
+            )
             ->join('products', 'products.id', '=', 'order_details.product_id')
-            ->groupBy('products.id', 'products.product_name', 'products.price')
-            ->orderByDesc('total_quantity')
+            ->join('categories', 'categories.id', '=', 'products.category_id')
+            ->groupBy(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name'
+            )
+            ->orderByDesc('total_sales')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getLeastSellingProducts(int $limit = 10)
+    {
+        return DB::table('order_details')
+            ->select(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name',
+                DB::raw('SUM(order_details.quantity) as total_sales')
+            )
+            ->join('products', 'products.id', '=', 'order_details.product_id')
+            ->join('categories', 'categories.id', '=', 'products.category_id')
+            ->groupBy(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name'
+            )
+            ->orderBy('total_sales')  
             ->limit($limit)
             ->get();
     }

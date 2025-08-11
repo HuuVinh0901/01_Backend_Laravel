@@ -44,7 +44,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             return [
                 'id' => $product->id,
                 'product_name' => $product->product_name,
-                'category' => $product->category ? $product->category->category_name : null,
+                'category_name' => $product->category ? $product->category->category_name : null,
                 'price' => number_format($product->price, 2, '.', ''),
                 'description' => $product->description,
                 'attributes' => $attributes,
