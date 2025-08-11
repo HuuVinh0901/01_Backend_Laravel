@@ -14,7 +14,7 @@ class OrderService
     }
     public function getAllOrders()
     {
-        return $this->orderRepository->getAllWithDetails();
+        return $this->orderRepository->getAllWithDetails(10);
     }
     public function getTopSellingProducts(int $limit = 10)
     {

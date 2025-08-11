@@ -18,7 +18,7 @@ class OrdersController extends Controller
     public function index()
     {
         try {
-            $data = $this->orderService->getAllOrders();
+            $data = $this->orderService->getAllOrders(10);
 
             return $this->success($data, 'Thành công');
         } catch (\Throwable $e) {

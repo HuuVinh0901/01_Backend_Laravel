@@ -2,34 +2,48 @@
 
 namespace Database\Seeders;
 
-use App\Models\Orders;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use App\Models\Orders;
+use App\Models\OrderDetails;
+use App\Models\Product;
+use App\Models\User;
 
 class OrderSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run()
     {
-        $orders = [
-            [
-                'user_id' => 1, // Giả sử user_id 1 đã tồn tại
-                'total_amount' => 1500.00,
-                'address' => '123 Đường Lê Lợi, Quận 1, TP.HCM',
-                
-            ],
-            [
-                'user_id' => 2, // Giả sử user_id 2 đã tồn tại
-                'total_amount' => 800.50,
-                'address' => '456 Đường Nguyễn Huệ, Quận 3, TP.HCM',
-                
-            ],
-        ];
+        $users = User::pluck('id')->toArray();
+        $products = Product::all();
 
-        foreach ($orders as $order) {
-            Orders::create($order); 
+        for ($i = 0; $i < 12; $i++) {
+            $order = Orders::create([
+                'user_id' => $users[array_rand($users)],
+                'total_amount' => 0, // sẽ cập nhật sau
+                'address' => fake()->address(),
+            ]);
+
+            $total = 0;
+            $numItems = rand(1, 4);
+            $chosenProducts = $products->random($numItems);
+
+            foreach ($chosenProducts as $product) {
+                $quantity = rand(1, 3);
+                $unitPrice = $product->price;
+                $subtotal = $unitPrice * $quantity;
+
+                OrderDetails::create([
+                    'order_id' => $order->id,
+                    'product_id' => $product->id,
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'subtotal' => $subtotal,
+                    'notes' => rand(0, 1) ? fake()->sentence() : null,
+                ]);
+
+                $total += $subtotal;
+            }
+
+            $order->update(['total_amount' => $total]);
         }
     }
 }

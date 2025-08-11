@@ -21,7 +21,6 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             ProductAttributeValueSeeder::class,
             OrderSeeder::class,
-            OrderDetailSeeder::class,
             PermissionSeeder::class
         ]);
     }
