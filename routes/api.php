@@ -58,5 +58,7 @@ Route::group([], function () {
         //Top sản phẩm bán chạy (admin/manager)
         Route::get('/top-selling-products', [OrdersController::class, 'topSellingProducts'])
             ->middleware('permission:statistic.view');
+        Route::get('/least-selling-products', [OrdersController::class, 'getLeastSellingProducts'])
+            ->middleware('permission:statistic.view');
     });
 });

@@ -45,13 +45,74 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
 
 
 
-    public function getTopSellingProducts(int $limit = 10)
+    public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
     {
-        return DB::table('order_details')
-            ->select('products.id', 'products.product_name', 'products.price', DB::raw('SUM(order_details.quantity) as total_quantity'))
+        $query = DB::table('order_details')
+            ->select(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name',
+                DB::raw('SUM(order_details.quantity) as total_sales')
+            )
             ->join('products', 'products.id', '=', 'order_details.product_id')
-            ->groupBy('products.id', 'products.product_name', 'products.price')
-            ->orderByDesc('total_quantity')
+            ->join('categories', 'categories.id', '=', 'products.category_id');
+
+        if ($keyword) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('products.product_name', 'like', "%{$keyword}%")
+                    ->orWhere('categories.category_name', 'like', "%{$keyword}%");
+            });
+        }
+
+        return $query
+            ->groupBy(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name'
+            )
+            ->orderByDesc('total_sales')
+            ->limit($limit)
+            ->get();
+    }
+
+    public function getLeastSellingProducts(int $limit = 10, ?string $keyword = null)
+    {
+        $query = DB::table('order_details')
+            ->select(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name',
+                DB::raw('SUM(order_details.quantity) as total_sales')
+            )
+            ->join('products', 'products.id', '=', 'order_details.product_id')
+            ->join('categories', 'categories.id', '=', 'products.category_id');
+
+        if ($keyword) {
+            $query->where(function ($q) use ($keyword) {
+                $q->where('products.product_name', 'like', "%{$keyword}%")
+                    ->orWhere('categories.category_name', 'like', "%{$keyword}%");
+            });
+        }
+
+        return $query
+            ->groupBy(
+                'products.id',
+                'products.product_name',
+                'products.price',
+                'products.quantity',
+                'products.image',
+                'categories.category_name'
+            )
+            ->orderBy('total_sales')
             ->limit($limit)
             ->get();
     }
