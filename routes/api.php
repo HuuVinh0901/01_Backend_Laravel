@@ -42,7 +42,8 @@ Route::group([], function () {
             ->middleware('permission:product.update');
         Route::delete('/products/{id}', [ProductController::class, 'destroy'])
             ->middleware('permission:product.delete');
-
+        Route::get('/products/{id}', [ProductController::class, 'getProductDetails'])
+            ->middleware('permission:product.index');
         // ORDER
         // Xem danh sách order (chỉ admin/manager)
         Route::get('/orders', [OrdersController::class, 'index'])

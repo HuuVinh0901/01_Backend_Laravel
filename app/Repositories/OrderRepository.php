@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Orders;
+use App\Models\ProductAttributeValue;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +46,13 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
 
 
 
-    public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
+    /**
+     * Lấy top sản phẩm bán chạy kèm theo thuộc tính động
+     * @param int $limit
+     * @param string|null $keyword
+     * @return \Illuminate\Support\Collection
+     */
+     public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
     {
         $query = DB::table('order_details')
             ->select(
@@ -53,7 +60,6 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'products.image',
                 'categories.category_name',
                 DB::raw('SUM(order_details.quantity) as total_sales')
             )
@@ -63,7 +69,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         if ($keyword) {
             $query->where(function ($q) use ($keyword) {
                 $q->where('products.product_name', 'like', "%{$keyword}%")
-                    ->orWhere('categories.category_name', 'like', "%{$keyword}%");
+                  ->orWhere('categories.category_name', 'like', "%{$keyword}%");
             });
         }
 
@@ -73,7 +79,6 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'products.image',
                 'categories.category_name'
             )
             ->orderByDesc('total_sales')
@@ -89,7 +94,6 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'products.image',
                 'categories.category_name',
                 DB::raw('SUM(order_details.quantity) as total_sales')
             )
@@ -109,7 +113,6 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'products.image',
                 'categories.category_name'
             )
             ->orderBy('total_sales')

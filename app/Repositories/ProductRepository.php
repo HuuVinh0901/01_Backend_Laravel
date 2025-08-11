@@ -126,4 +126,46 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             return $product->delete();
         });
     }
+    /**
+     * Lấy chi tiết sản phẩm kèm thuộc tính
+     *
+     * @param int $productId
+     * @return array|null
+     */
+    public function getProductDetailWithAttributes(int $productId): ?array
+    {
+        // Load product với category và attributeValues + attribute
+        $product = Product::with(['category', 'attributeValues.attribute'])
+            ->find($productId);
+
+        if (!$product) {
+            return null; // hoặc throw exception tuỳ cách xử lý
+        }
+
+        // Map attribute values thành mảng key => value
+        $attributes = [];
+        foreach ($product->attributeValues as $attrValue) {
+            if ($attrValue->attribute) {
+                $attributes[$attrValue->attribute->attribute_name] = $attrValue->value;
+            }
+        }
+
+        // Chuẩn hóa image URL
+        $imageUrl = $product->image
+            ? (filter_var($product->image, FILTER_VALIDATE_URL)
+                ? $product->image
+                : asset('storage/products/' . $product->image))
+            : asset('images/default-product.png');
+
+        return [
+            'id' => $product->id,
+            'product_name' => $product->product_name,
+            'category_name' => $product->category ? $product->category->category_name : null,
+            'price' => number_format($product->price, 2, '.', ''),
+            'quantity' => $product->quantity,
+            'description' => $product->description,
+            'image' => $imageUrl,
+            'attributes' => $attributes,
+        ];
+    }
 }
