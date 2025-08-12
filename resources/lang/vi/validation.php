@@ -81,7 +81,7 @@ return [
     'numeric'              => 'Trường :attribute phải là số.',
     'present'              => 'Trường :attribute phải tồn tại.',
     'regex'                => 'Định dạng trường :attribute không hợp lệ.',
-    'required'             => 'Trường :attribute là bắt buộc.',
+    'required'             => ':Attribute là bắt buộc.',
     'required_if'          => 'Trường :attribute là bắt buộc khi :other là :value.',
     'required_unless'      => 'Trường :attribute là bắt buộc trừ khi :other thuộc :values.',
     'required_with'        => 'Trường :attribute là bắt buộc khi :values tồn tại.',

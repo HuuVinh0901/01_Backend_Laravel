@@ -7,6 +7,7 @@ use App\Models\ProductAttributeValue;
 use App\Repositories\BaseRepository;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 use function Illuminate\Log\log;
 
@@ -60,57 +61,47 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function updateProduct(int $id, array $data, ?string $imagePath = null)
     {
         return DB::transaction(function () use ($id, $data, $imagePath) {
-            // Tìm sản phẩm, nếu không tìm thấy sẽ ném lỗi NotFound
             $product = $this->model->findOrFail($id);
 
-            // Cập nhật các trường cơ bản nếu có trong $data
+            // Cập nhật các trường cơ bản
             $product->quantity = $data['quantity'] ?? $product->quantity;
             $product->price = $data['price'] ?? $product->price;
             $product->description = $data['description'] ?? $product->description;
 
+            // Cập nhật đường dẫn ảnh nếu có (Service đã xử lý)
             if ($imagePath) {
                 $product->image = $imagePath;
             }
 
             $product->save();
 
-            // Kiểm tra xem sản phẩm có category hay không để tránh lỗi gọi thuộc tính null
             if (!$product->category) {
                 throw new \Exception("Sản phẩm chưa có danh mục hợp lệ.");
             }
 
-            // Cập nhật attribute values nếu có
+            // Update attribute values
             if (isset($data['attributes']) && is_array($data['attributes'])) {
                 foreach ($data['attributes'] as $attributeName => $value) {
-                    // Lấy attribute theo tên và category_id của sản phẩm
                     $attribute = $product->category->attributes()
                         ->where('attribute_name', $attributeName)
                         ->first();
 
                     if ($attribute) {
-                        if ($attribute) {
-                            $productId = $product->id;
-                            $attributeId = $attribute->id;
+                        $updatedRows = ProductAttributeValue::where('product_id', $product->id)
+                            ->where('attribute_id', $attribute->id)
+                            ->update(['value' => $value]);
 
-                            // Cập nhật nếu tồn tại bản ghi
-                            $updatedRows = ProductAttributeValue::where('product_id', $productId)
-                                ->where('attribute_id', $attributeId)
-                                ->update(['value' => $value]);
-
-                            if (!$updatedRows) {
-                                // Nếu không update được bản ghi nào, tạo mới
-                                ProductAttributeValue::create([
-                                    'product_id' => $productId,
-                                    'attribute_id' => $attributeId,
-                                    'value' => $value,
-                                ]);
-                            }
+                        if (!$updatedRows) {
+                            ProductAttributeValue::create([
+                                'product_id' => $product->id,
+                                'attribute_id' => $attribute->id,
+                                'value' => $value,
+                            ]);
                         }
                     }
                 }
             }
 
-            // Load lại quan hệ trả về
             return $product->load('category', 'attributeValues.attribute');
         });
     }
@@ -167,5 +158,23 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             'image' => $imageUrl,
             'attributes' => $attributes,
         ];
+    }
+
+    public function updateProductImage($productId, $fileName)
+    {
+        return Product::where('id', $productId)->update(['image' => $fileName]);
+    }
+    public function insertAttributeValues($productId, array $attributes)
+    {
+        $values = [];
+        foreach ($attributes as $attr) {
+            $values[] = [
+                'product_id' => $productId,
+                'attribute_id' => $attr['id'],
+                'value' => is_array($attr['value']) ? implode(',', $attr['value']) : $attr['value']
+            ];
+        }
+
+        ProductAttributeValue::insert($values);
     }
 }
