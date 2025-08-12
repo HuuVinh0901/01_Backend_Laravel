@@ -51,10 +51,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     // 1. Lấy top user mua nhiều đơn hàng nhất (tính theo số lượng sản phẩm đã mua)
     public function getTopBuyersByQuantity(int $limit = 10, ?string $keyword = null): Collection
     {
-        $query = User::select('users.id', 'users.name', 'users.email')
+        $query = User::select('users.id', 'users.name', 'users.email','users.uuid')
             ->join('orders', 'users.id', '=', 'orders.user_id')
             ->join('order_details', 'orders.id', '=', 'order_details.order_id')
-            ->groupBy('users.id', 'users.name', 'users.email')
+            ->groupBy('users.id', 'users.name', 'users.email','users.uuid')
             ->selectRaw('SUM(order_details.quantity) as total_quantity');
 
         if ($keyword) {
@@ -75,10 +75,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
     public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null): Collection
     {
-        $query = User::select('users.id', 'users.name', 'users.email')
+        $query = User::select('users.id', 'users.name', 'users.email','users.uuid')
             ->join('orders', 'users.id', '=', 'orders.user_id')
             ->join('order_details', 'orders.id', '=', 'order_details.order_id')
-            ->groupBy('users.id', 'users.name', 'users.email')
+            ->groupBy('users.id', 'users.name', 'users.email','users.uuid')
             ->selectRaw('SUM(order_details.subtotal) as total_spent');
 
         if ($keyword) {
