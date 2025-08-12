@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\UserController;
@@ -49,7 +50,11 @@ Route::group([], function () {
         Route::get('/orders', [OrdersController::class, 'index'])
             ->middleware('permission:order.view');
 
-
+        //DANH MỤC
+        Route::get('/categories', [CategoryController::class, 'index'])
+            ->middleware('permission:product.create');
+        Route::get('/categories/{id}/attributes', [CategoryController::class, 'getAttributesByCategory'])
+            ->middleware('permission:product.create');
         //THỐNG KÊ
         // Top người mua (admin/manager)
         Route::get('/top-purchases', [UserController::class, 'getTopBuyersByQuantity'])
