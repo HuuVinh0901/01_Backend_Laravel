@@ -7,7 +7,6 @@ use App\Models\ProductAttributeValue;
 use App\Repositories\BaseRepository;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 use function Illuminate\Log\log;
 
@@ -19,7 +18,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     }
     public function searchProducts($keyword = null)
     {
-        $query = Product::with(['category', 'attributeValues.attribute']);
+        $query = Product::with(['category']);
 
         if ($keyword) {
             $query->where(function ($q) use ($keyword) {
@@ -35,75 +34,37 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         $products = $query->paginate(10);
 
         $products->getCollection()->transform(function ($product) {
-            $attributes = [];
-            foreach ($product->attributeValues as $attrValue) {
-                if ($attrValue->attribute) {
-                    $attributes[$attrValue->attribute->attribute_name] = $attrValue->value;
-                }
-            }
 
             return [
-                'id' => $product->id,
+                'uuid'=>$product->uuid,
                 'product_name' => $product->product_name,
                 'category_name' => $product->category ? $product->category->category_name : null,
                 'price' => number_format($product->price, 2, '.', ''),
                 'description' => $product->description,
-                'attributes' => $attributes,
                 'quantity' => $product->quantity,
                 'image' => $product->image
-                    ? asset('storage/products/' . $product->image)
-                    : asset('images/default-product.png')
             ];
         });
 
         return $products;
     }
-    public function updateProduct(int $id, array $data, ?string $imagePath = null)
+    public function updateAttributeValues($productId, array $attributes)
     {
-        return DB::transaction(function () use ($id, $data, $imagePath) {
-            $product = $this->model->findOrFail($id);
+        ProductAttributeValue::where('product_id', $productId)->delete();
 
-            // Cập nhật các trường cơ bản
-            $product->quantity = $data['quantity'] ?? $product->quantity;
-            $product->price = $data['price'] ?? $product->price;
-            $product->description = $data['description'] ?? $product->description;
+        $values = [];
+        $now = now();
+        foreach ($attributes as $attr) {
+            $values[] = [
+                'product_id'   => $productId,
+                'attribute_id' => $attr['id'],
+                'value'        => is_array($attr['value']) ? implode(',', $attr['value']) : $attr['value'],
+                'created_at'   => $now,
+                'updated_at'   => $now,
+            ];
+        }
 
-            // Cập nhật đường dẫn ảnh nếu có (Service đã xử lý)
-            if ($imagePath) {
-                $product->image = $imagePath;
-            }
-
-            $product->save();
-
-            if (!$product->category) {
-                throw new \Exception("Sản phẩm chưa có danh mục hợp lệ.");
-            }
-
-            // Update attribute values
-            if (isset($data['attributes']) && is_array($data['attributes'])) {
-                foreach ($data['attributes'] as $attributeName => $value) {
-                    $attribute = $product->category->attributes()
-                        ->where('attribute_name', $attributeName)
-                        ->first();
-
-                    if ($attribute) {
-                        $updatedRows = ProductAttributeValue::where('product_id', $product->id)
-                            ->where('attribute_id', $attribute->id)
-                            ->update(['value' => $value]);
-
-                        if (!$updatedRows) {
-                            ProductAttributeValue::create([
-                                'product_id' => $product->id,
-                                'attribute_id' => $attribute->id,
-                                'value' => $value,
-                            ]);
-                        }
-                    }
-                }
-            }
-
-            return $product->load('category', 'attributeValues.attribute');
-        });
+        ProductAttributeValue::insert($values);
     }
     public function delete(int $id): bool
     {
@@ -125,40 +86,36 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
      */
     public function getProductDetailWithAttributes(int $productId): ?array
     {
-        // Load product với category và attributeValues + attribute
         $product = Product::with(['category', 'attributeValues.attribute'])
             ->find($productId);
 
         if (!$product) {
-            return null; // hoặc throw exception tuỳ cách xử lý
+            return null;
         }
 
-        // Map attribute values thành mảng key => value
         $attributes = [];
         foreach ($product->attributeValues as $attrValue) {
             if ($attrValue->attribute) {
-                $attributes[$attrValue->attribute->attribute_name] = $attrValue->value;
+                $attributes[] = [
+                    'id' => $attrValue->attribute->id,
+                    'attribute_name' => $attrValue->attribute->attribute_name,
+                    'value' => $attrValue->value
+                ];
             }
         }
 
-        // Chuẩn hóa image URL
-        $imageUrl = $product->image
-            ? (filter_var($product->image, FILTER_VALIDATE_URL)
-                ? $product->image
-                : asset('storage/products/' . $product->image))
-            : asset('images/default-product.png');
-
         return [
-            'id' => $product->id,
+            'uuid' => $product->uuid,
             'product_name' => $product->product_name,
             'category_name' => $product->category ? $product->category->category_name : null,
             'price' => number_format($product->price, 2, '.', ''),
             'quantity' => $product->quantity,
             'description' => $product->description,
-            'image' => $imageUrl,
+            'image' => $product->image,
             'attributes' => $attributes,
         ];
     }
+
 
     public function updateProductImage($productId, $fileName)
     {
@@ -167,11 +124,14 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function insertAttributeValues($productId, array $attributes)
     {
         $values = [];
+        $now = now();
         foreach ($attributes as $attr) {
             $values[] = [
-                'product_id' => $productId,
+                'product_id'   => $productId,
                 'attribute_id' => $attr['id'],
-                'value' => is_array($attr['value']) ? implode(',', $attr['value']) : $attr['value']
+                'value'        => is_array($attr['value']) ? implode(',', $attr['value']) : $attr['value'],
+                'created_at'   => $now,
+                'updated_at'   => $now,
             ];
         }
 

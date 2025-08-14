@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\UserService;
 use App\Traits\ApiResponseTrait;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -51,6 +52,8 @@ class UserController extends Controller
         try {
             $this->userService->deleteUserByUuid($uuid);
             return $this->success(null, 'Xóa người dùng thành công');
+        } catch (ModelNotFoundException $e) {
+            return $this->error($e->getMessage() ?: 'Người dùng không tồn tại', 404);
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 500);
         }
