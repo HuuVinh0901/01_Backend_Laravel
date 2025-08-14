@@ -7,7 +7,9 @@ interface IBaseRepository
     public function all();
     public function findById(int $id);
     public function findByUuid(string $uuid);
+    public function getIdByUuid(string $uuid): ?int;
     public function create(array $data);
-    public function update(string $uuid, array $data);
+    public function updateByUuid(string $uuid, array $data);
+    public function update(int $id, array $data);
     public function deleteByUuid(string $uuid);
 }

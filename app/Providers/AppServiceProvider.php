@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Repositories\BaseRepository;
+use App\Repositories\CartRepository;
 use App\Repositories\CategoryRepository;
+use App\Repositories\Interfaces\CartRepositoryInterface;
 use App\Repositories\Interfaces\CategoryRepositoryInterface;
 use App\Repositories\Interfaces\IBaseRepository;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
@@ -13,6 +15,7 @@ use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
+use App\Services\CartService;
 use App\Services\CategoryService;
 use App\Services\OrderService;
 use App\Services\ProductService;
@@ -36,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(OrderRepositoryInterface::class, OrderRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
-
+        $this->app->bind(CartRepositoryInterface::class, CartRepository::class);
         // Services
         $this->app->bind(AuthService::class, function ($app) {
             return new AuthService($app->make(UserRepositoryInterface::class));
@@ -53,6 +56,12 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(CategoryService::class, function ($app) {
             return new CategoryService($app->make(CategoryRepositoryInterface::class));
+        });
+        $this->app->bind(CartService::class, function ($app) {
+            return new CartService(
+                $app->make(CartRepositoryInterface::class),
+                $app->make(ProductRepositoryInterface::class)
+            );
         });
     }
 

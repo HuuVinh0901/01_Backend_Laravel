@@ -30,6 +30,12 @@ class PermissionSeeder extends Seeder
             // Quyền đơn hàng
             ['name' => 'order.view', 'label' => 'Xem đơn hàng'],
 
+            // Quyền giỏ hàng (mới)
+            ['name' => 'cart.view.self', 'label' => 'Xem giỏ hàng của chính mình'],
+            ['name' => 'cart.create.self', 'label' => 'Xem giỏ hàng của chính mình'],
+            ['name' => 'cart.update.self', 'label' => 'Xem giỏ hàng của chính mình'],
+            ['name' => 'cart.delete.self', 'label' => 'Xem giỏ hàng của chính mình'],
+
             // Quyền thống kê
             ['name' => 'statistic.view', 'label' => 'Xem thống kê'],
         ];
@@ -53,13 +59,18 @@ class PermissionSeeder extends Seeder
         $manager = Role::where('name', 'manager')->first();
         $manager->permissions()->sync([
             $permissionIds['user.view'],
+            $permissionIds['user.view.self'],
             $permissionIds['user.update'],
             $permissionIds['user.delete'],
             $permissionIds['user.index'],
-            $permissionIds['product.index'],   // Chỉ xem sản phẩm thôi
+            $permissionIds['product.index'],
             // KHÔNG có product.create, product.update, product.delete
             $permissionIds['order.view'],
             $permissionIds['statistic.view'],
+            $permissionIds['cart.view.self'],
+            $permissionIds['cart.create.self'],
+            $permissionIds['cart.update.self'],
+            $permissionIds['cart.delete.self'],
         ]);
 
         // Member: quyền hạn giới hạn
@@ -69,6 +80,10 @@ class PermissionSeeder extends Seeder
             $permissionIds['user.update.self'],
             $permissionIds['user.delete.self'],
             $permissionIds['product.index'],
+            $permissionIds['cart.view.self'],
+            $permissionIds['cart.create.self'],
+            $permissionIds['cart.update.self'],
+            $permissionIds['cart.delete.self'], // Thêm quyền xem giỏ hàng
         ]);
     }
 }

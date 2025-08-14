@@ -7,7 +7,7 @@ use App\Repositories\Interfaces\IBaseRepository;
 interface ProductRepositoryInterface extends IBaseRepository
 {
      public function searchProducts($keyword = null);
-     public function updateProduct(int $id, array $data, ?string $imagePath = null);
+     public function updateAttributeValues($productId, array $attributes);
      public function delete(int $id): bool;
      public function getProductDetailWithAttributes(int $productId): ?array;
      public function updateProductImage($productId, $fileName);

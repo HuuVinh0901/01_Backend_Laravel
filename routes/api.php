@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
@@ -39,11 +40,11 @@ Route::group([], function () {
         //SẢN PHẨM
         Route::get('/products', [ProductController::class, 'index'])
             ->middleware('permission:product.index');
-        Route::put('/products/{id}', [ProductController::class, 'update'])
+        Route::put('/products/{uuid}', [ProductController::class, 'update'])
             ->middleware('permission:product.update');
-        Route::delete('/products/{id}', [ProductController::class, 'destroy'])
+        Route::delete('/products/{uuid}', [ProductController::class, 'destroy'])
             ->middleware('permission:product.delete');
-        Route::get('/products/{id}', [ProductController::class, 'getProductDetails'])
+        Route::get('/products/{uuid}', [ProductController::class, 'getProductDetails'])
             ->middleware('permission:product.index');
         Route::post('/products', [ProductController::class, 'store'])
             ->middleware('permission:product.create');
@@ -57,6 +58,11 @@ Route::group([], function () {
             ->middleware('permission:product.create');
         Route::get('/categories/{id}/attributes', [CategoryController::class, 'getAttributesByCategory'])
             ->middleware('permission:product.create');
+        //GIỎ HÀNG
+        Route::get('/carts', [CartController::class, 'show'])
+            ->middleware('permission:cart.view.self');
+        Route::post('/carts', [CartController::class, 'store'])
+            ->middleware('permission:cart.create.self');
         //THỐNG KÊ
         // Top người mua (admin/manager)
         Route::get('/top-purchases', [UserController::class, 'getTopBuyersByQuantity'])

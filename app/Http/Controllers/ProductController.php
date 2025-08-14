@@ -7,7 +7,6 @@ use App\Services\ProductService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Validator;
 
 class ProductController extends Controller
 {
@@ -29,44 +28,45 @@ class ProductController extends Controller
             return $this->error($e->getMessage(), 501);
         }
     }
-    public function update(Request $request, $id)
+    public function update(Request $request, string $uuid)
     {
         Log::info('Request data for product update:', $request->all());
-        // Validate dữ liệu gửi lên
-        $request->validate([
-            'quantity' => 'required|integer|min:0',
-            'price' => 'required|numeric|min:0.01',
-            'description' => 'nullable|string',
-            'attributes' => 'nullable|array',
-            'attributes.*' => 'required|string|max:255',
-            'image' => 'nullable|image|max:2048',
-        ]);
-        
-        try {
-            $data = $request->only(['quantity', 'price', 'description', 'attributes']);
-            $imageFile = $request->file('image');
 
-            $updatedProduct = $this->productService->updateProduct($id, $data, $imageFile);
+        $request->validate([
+            'quantity'    => 'required|integer|min:0',
+            'price'       => 'required|numeric|min:0.01',
+            'description' => 'nullable|string',
+            'attributes' => 'sometimes|array',
+            'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        ]);
+
+        try {
+            $productData = $request->only(['quantity', 'price', 'description']);
+            $imageFile   = $request->file('image');
+            $attributes  = $request->input('attributes', []);
+
+            $updatedProduct = $this->productService
+                ->updateProductWithAttributes($uuid, $productData, $imageFile, $attributes);
 
             return $this->success($updatedProduct, 'Cập nhật sản phẩm thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 500);
         }
     }
-    public function destroy($id)
+    public function destroy(string $uuid)
     {
         try {
-            $this->productService->deleteProduct($id);
+            $this->productService->deleteProductByUuid($uuid);
 
             return $this->success(null, 'Xóa thành công');
         } catch (\Throwable $e) {
             return $this->error($e->getMessage(), 501);
         }
     }
-    public function getProductDetails($id)
+    public function getProductDetails(string $uuid)
     {
         try {
-            $data = $this->productService->getProductDetails($id);
+            $data = $this->productService->getProductDetailsByUuid($uuid);
 
             return $this->success($data, 'Thành công');
         } catch (\Throwable $e) {

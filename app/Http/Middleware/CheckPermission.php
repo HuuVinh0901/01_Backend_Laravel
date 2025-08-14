@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -31,30 +30,31 @@ class CheckPermission
         foreach ($permissionList as $permission) {
             $permission = trim($permission);
 
-            // Nếu là quyền kiểu .self
+            // Kiểm tra quyền loại .self
             if (str_ends_with($permission, '.self')) {
-                // Kiểm tra đúng tên quyền trong DB là có .self luôn!
+                // Nếu người dùng có quyền .self
                 if ($user->hasPermission($permission)) {
                     $routeUuid = $request->route('uuid');
 
-                    // Nếu route có uuid, kiểm tra trùng với uuid user
-                    if ($routeUuid) {
-                        if ($user->uuid === $routeUuid) {
-                            return $next($request);
-                        }
-                    } else {
-                        // Nếu không có uuid (ví dụ /me)
+                    // Nếu có uuid trên route, kiểm tra xem có khớp với uuid của user không
+                    if ($routeUuid && $user->uuid === $routeUuid) {
+                        return $next($request);
+                    }
+                    // Trường hợp không có uuid trên route (ví dụ: /me)
+                    else if (!$routeUuid) {
                         return $next($request);
                     }
                 }
-            } else {
-                // Quyền thông thường (không có .self)
+            }
+            // Kiểm tra quyền thông thường (không có .self)
+            else {
                 if ($user->hasPermission($permission)) {
                     return $next($request);
                 }
             }
         }
 
+        // Nếu không có quyền nào thỏa mãn, ném lỗi 403
         throw new HttpException(403, 'Bạn không có quyền thực hiện hành động này');
     }
 }

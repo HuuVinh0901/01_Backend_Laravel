@@ -20,63 +20,76 @@ class ProductService
         $products = $this->productRepository->searchProducts($keyword);
         return $products;
     }
-    public function updateProduct($id, array $data, ?UploadedFile $imageFile = null)
+    public function updateProductWithAttributes(string $uuid, array $productData, ?UploadedFile $imageFile, array $attributes = [])
     {
-        return DB::transaction(function () use ($id, $data, $imageFile) {
-            $product = $this->productRepository->findById($id);
-
-            $imagePath = $product->image;
-
-            if ($imageFile) {
-                // Xóa ảnh cũ nếu có và không phải là ảnh mặc định
-                if ($imagePath && Storage::disk('public')->exists('products/' . $imagePath)) {
-                    Storage::disk('public')->delete('products/' . $imagePath);
-                }
-
-                // Tạo tên file theo format: product{id}.{extension}
-                $extension = $imageFile->getClientOriginalExtension();
-                $fileName = 'product' . $id . '.' . $extension;
-
-                // Lưu ảnh mới với tên file đã được định dạng
-                Storage::disk('public')->putFileAs('products', $imageFile, $fileName);
-                $imagePath = $fileName;
+        return DB::transaction(function () use ($uuid, $productData, $imageFile, $attributes) {
+            // Lấy product theo UUID
+            $product = $this->productRepository->findByUuid($uuid);
+            if (!$product) {
+                throw new \Exception("Product not found");
             }
 
-            // Gọi Repository để cập nhật dữ liệu, bao gồm cả tên file mới
-            return $this->productRepository->updateProduct($id, $data, $imagePath);
+            $productId = $product->id;
+
+            // Xử lý ảnh
+            if ($imageFile) {
+                if ($product->image && Storage::disk('public')->exists('products/' . $product->image)) {
+                    Storage::disk('public')->delete('products/' . $product->image);
+                }
+
+                $fileName = $this->storeProductImage($imageFile, $productId);
+                $productData['image'] = $fileName;
+            }
+
+            // Update product
+            $this->productRepository->update($productId, $productData);
+
+            // Update attributes
+            if (!empty($attributes)) {
+                $this->productRepository->updateAttributeValues($productId, $attributes);
+            }
+
+            return $this->productRepository->getProductDetailWithAttributes($productId);
         });
     }
-    public function deleteProduct(int $id): bool
+    public function deleteProductByUuid(string $uuid): bool
     {
-        return $this->productRepository->delete($id);
+        $product = $this->productRepository->findByUuid($uuid);
+        if (!$product) return false;
+
+        return $this->productRepository->delete($product->id);
     }
-    public function getProductDetails(int $id)
+    public function getProductDetailsByUuid(string $uuid)
     {
-        return $products = $this->productRepository->getProductDetailWithAttributes($id);
+        $product = $this->productRepository->findByUuid($uuid);
+        return $product ? $this->productRepository->getProductDetailWithAttributes($product->id) : null;
     }
-    public function createProductWithAttributes(array $productData, $imageFile, array $attributes)
+    public function createProductWithAttributes(array $productData, ?UploadedFile $imageFile, array $attributes = [])
     {
         return DB::transaction(function () use ($productData, $imageFile, $attributes) {
-            // 1. Tạo product
+            // Tạo product
             $product = $this->productRepository->create($productData);
 
-            // 2. Lưu ảnh (nếu có)
+            // Xử lý ảnh
             if ($imageFile) {
-                $extension = $imageFile->getClientOriginalExtension();
-                $fileName = 'product' . $product->id . '.' . $extension;
-
-                Storage::disk('public')->putFileAs('products', $imageFile, $fileName);
-
+                $fileName = $this->storeProductImage($imageFile, $product->id);
                 $this->productRepository->updateProductImage($product->id, $fileName);
                 $product->image = $fileName;
             }
 
-            // 3. Thêm attribute values
+            // Thêm attributes
             if (!empty($attributes)) {
                 $this->productRepository->insertAttributeValues($product->id, $attributes);
             }
 
             return $product;
         });
+    }
+    protected function storeProductImage(UploadedFile $imageFile, int $productId): string
+    {
+        $extension = $imageFile->getClientOriginalExtension();
+        $fileName = 'product' . $productId . '.' . $extension;
+        Storage::disk('public')->putFileAs('products', $imageFile, $fileName);
+        return $fileName;
     }
 }

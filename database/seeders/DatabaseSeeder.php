@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Cart;
+use App\Models\CartItem;
 use App\Models\User;
 
 use Illuminate\Database\Seeder;
@@ -21,7 +23,9 @@ class DatabaseSeeder extends Seeder
             ProductSeeder::class,
             ProductAttributeValueSeeder::class,
             OrderSeeder::class,
-            PermissionSeeder::class
+            PermissionSeeder::class,
+            CartSeeder::class,
+            CartItemSeeder::class
         ]);
     }
 }

@@ -38,15 +38,11 @@ class UserService
     }
     public function deleteUserByUuid(string $uuid): void
     {
-        $deleted = $this->userRepository->deleteByUuid($uuid);
-
-        if (!$deleted) {
-            throw new \Exception('Không tìm thấy người dùng để xóa');
-        }
+        $this->userRepository->deleteByUuid($uuid);
     }
     public function updateUserByUuid(string $uuid, array $data)
     {
-        $user = $this->userRepository->update($uuid, $data);
+        $user = $this->userRepository->updateByUuid($uuid, $data);
 
         if (!$user) {
             throw new NotFoundHttpException('Không tìm thấy user để cập nhật');
