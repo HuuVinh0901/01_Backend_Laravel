@@ -34,7 +34,7 @@ Route::group([], function () {
         Route::get('/users', [UserController::class, 'index'])
             ->middleware('permission:user.index');
         Route::get('/users/{uuid}', [UserController::class, 'show'])
-            ->middleware('permission:user.view|user.view.self');
+            ->middleware('permission:user.view');
         Route::get('/user', fn(Request $request) => $request->user());
 
         //SẢN PHẨM

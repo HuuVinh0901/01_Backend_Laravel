@@ -49,14 +49,13 @@ class UserController extends Controller
 
     public function destroy(string $uuid)
     {
-        try {
-            $this->userService->deleteUserByUuid($uuid);
-            return $this->success(null, 'Xóa người dùng thành công');
-        } catch (ModelNotFoundException $e) {
-            return $this->error($e->getMessage() ?: 'Người dùng không tồn tại', 404);
-        } catch (\Throwable $e) {
-            return $this->error($e->getMessage(), 500);
+        $deleted = $this->userService->deleteUserByUuid($uuid);
+
+        if (!$deleted) {
+            return $this->error('Người dùng không tồn tại', 404);
         }
+
+        return $this->success(null, 'Xóa người dùng thành công');
     }
     public function update(Request $request, string $uuid)
     {

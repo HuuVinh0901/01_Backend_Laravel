@@ -77,13 +77,16 @@ class PermissionSeeder extends Seeder
         $member = Role::where('name', 'member')->first();
         $member->permissions()->sync([
             $permissionIds['user.view.self'],
+            $permissionIds['user.view'],
+            $permissionIds['user.index'],
             $permissionIds['user.update.self'],
             $permissionIds['user.delete.self'],
             $permissionIds['product.index'],
             $permissionIds['cart.view.self'],
             $permissionIds['cart.create.self'],
             $permissionIds['cart.update.self'],
-            $permissionIds['cart.delete.self'], // Thêm quyền xem giỏ hàng
+            $permissionIds['cart.delete.self'],
+            
         ]);
     }
 }

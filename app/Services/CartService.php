@@ -50,7 +50,7 @@ class CartService
             }
 
             if ($product->quantity < $quantity) {
-               throw new InsufficientStockException("Chỉ còn {$product->quantity} sản phẩm thôi");
+                throw new InsufficientStockException("Chỉ còn {$product->quantity} sản phẩm thôi");
             }
 
             // Kiểm tra sản phẩm đã có trong giỏ chưa
@@ -59,7 +59,9 @@ class CartService
             if ($cartItem) {
                 $newQty = $cartItem->quantity + $quantity;
                 if ($product->quantity < $newQty) {
-                    throw new InsufficientStockException("Chỉ còn {$product->quantity} sản phẩm thôi");
+                    throw new InsufficientStockException(
+                        "Sản phẩm đã có trong giỏ hàng. Thêm {$quantity} sản phẩm nữa sẽ vượt quá số lượng tồn kho ({$product->quantity})."
+                    );
                 }
                 $cartItem->update(['quantity' => $newQty]);
             } else {
