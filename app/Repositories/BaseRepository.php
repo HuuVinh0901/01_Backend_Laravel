@@ -29,7 +29,7 @@ abstract class BaseRepository implements IBaseRepository
 
     public function findById(int $id)
     {
-        return $this->model->findOrFail($id); 
+        return $this->model->findOrFail($id);
     }
 
     public function findByUuid(string $uuid)
@@ -72,7 +72,12 @@ abstract class BaseRepository implements IBaseRepository
     }
     public function deleteByUuid(string $uuid): bool
     {
-        $model = $this->model->where('uuid', $uuid)->firstOrFail();
+        $model = $this->model->where('uuid', $uuid)->first();
+
+        if (!$model) {
+            return false; 
+        }
+
         return $model->delete();
     }
 }

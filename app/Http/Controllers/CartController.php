@@ -36,13 +36,12 @@ class CartController extends Controller
      */
     public function store(Request $request)
     {
-        // Validate, Laravel tự quăng ValidationException nếu sai
         $validated = $request->validate([
             'product_uuid' => 'required|string',
             'quantity' => 'required|integer|min:1',
         ]);
 
-        $user = $request->user(); // Lấy user từ token
+        $user = $request->user();
 
         try {
             $cart = $this->cartService->addToCartByUuid(
