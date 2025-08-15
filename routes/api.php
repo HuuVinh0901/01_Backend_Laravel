@@ -47,12 +47,13 @@ Route::group([], function () {
         Route::get('/products/{uuid}', [ProductController::class, 'getProductDetails'])
             ->middleware('permission:product.index');
         Route::post('/products', [ProductController::class, 'store'])
-            ->middleware('permission:product.create');
+            ->middleware('permission:product.create.self');
         // ORDER
         // Xem danh sách order (chỉ admin/manager)
         Route::get('/orders', [OrdersController::class, 'index'])
             ->middleware('permission:order.view');
-
+        Route::post('/orders', [OrdersController::class, 'store'])
+            ->middleware('permission:product.create');
         //DANH MỤC
         Route::get('/categories', [CategoryController::class, 'index'])
             ->middleware('permission:product.create');

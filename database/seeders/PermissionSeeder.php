@@ -29,7 +29,7 @@ class PermissionSeeder extends Seeder
 
             // Quyền đơn hàng
             ['name' => 'order.view', 'label' => 'Xem đơn hàng'],
-
+            ['name' => 'order.create.self', 'label' => 'Tạo đơn hàng cho chính mình'],
             // Quyền giỏ hàng (mới)
             ['name' => 'cart.view.self', 'label' => 'Xem giỏ hàng của chính mình'],
             ['name' => 'cart.create.self', 'label' => 'Xem giỏ hàng của chính mình'],
@@ -64,7 +64,7 @@ class PermissionSeeder extends Seeder
             $permissionIds['user.delete'],
             $permissionIds['user.index'],
             $permissionIds['product.index'],
-            // KHÔNG có product.create, product.update, product.delete
+            $permissionIds['order.create.self'],
             $permissionIds['order.view'],
             $permissionIds['statistic.view'],
             $permissionIds['cart.view.self'],
@@ -83,7 +83,8 @@ class PermissionSeeder extends Seeder
             $permissionIds['cart.view.self'],
             $permissionIds['cart.create.self'],
             $permissionIds['cart.update.self'],
-            $permissionIds['cart.delete.self'], // Thêm quyền xem giỏ hàng
+            $permissionIds['cart.delete.self'],
+            $permissionIds['order.create.self'],
         ]);
     }
 }
