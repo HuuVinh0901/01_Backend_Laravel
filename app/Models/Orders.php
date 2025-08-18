@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -20,7 +21,7 @@ class Orders extends Model
 
         static::creating(function ($order) {
             if (empty($order->order_code)) {
-                $order->order_code = now()->format('YmdHis'). rand(100,999);
+                $order->order_code = now()->format('YmdHis') . rand(100, 999);
             }
         });
     }
@@ -32,6 +33,6 @@ class Orders extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'user_id');
+        return $this->belongsTo(User::class, 'user_id')->withTrashed();
     }
 }
