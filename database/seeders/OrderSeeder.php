@@ -18,8 +18,9 @@ class OrderSeeder extends Seeder
         for ($i = 0; $i < 12; $i++) {
             $order = Orders::create([
                 'user_id' => $users[array_rand($users)],
-                'total_amount' => 0, // sẽ cập nhật sau
+                'total_amount' => 0, 
                 'address' => fake()->address(),
+                'phone' => '0' . fake()->numerify('9########'),
             ]);
 
             $total = 0;

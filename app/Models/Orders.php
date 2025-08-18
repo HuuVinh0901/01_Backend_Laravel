@@ -11,6 +11,7 @@ class Orders extends Model
         'user_id',
         'total_amount',
         'address',
+        'phone'
     ];
 
     public static function boot()
