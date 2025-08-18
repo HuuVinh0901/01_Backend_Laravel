@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->decimal('total_amount', 20, 2);
             $table->string('address',255);
+            $table->string('phone',10);
             $table->timestamps();
         });
     }

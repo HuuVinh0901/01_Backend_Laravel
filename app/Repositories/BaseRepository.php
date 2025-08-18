@@ -80,4 +80,9 @@ abstract class BaseRepository implements IBaseRepository
 
         return $model->delete();
     }
+    public function deleteById(string $id): bool
+    {
+       $model = $this->model->where('id', $id)->firstOrFail();
+        return $model->delete();
+    }
 }

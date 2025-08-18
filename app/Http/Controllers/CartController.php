@@ -56,4 +56,15 @@ class CartController extends Controller
             return $this->error($e->getMessage(), 400);
         }
     }
+    public function destroy(Request $request, int $cartItemId)
+    {
+        $user = $request->user();
+
+        try {
+            $cart = $this->cartService->removeItem($user->id, $cartItemId);
+            return $this->success($cart, "Xóa sản phẩm khỏi giỏ hàng thành công");
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 404);
+        }
+    }
 }
