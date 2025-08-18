@@ -16,10 +16,23 @@ class OrdersController extends Controller
     {
         $this->orderService = $orderService;
     }
-    public function index()
+    public function index(Request $request)
     {
         try {
-            $data = $this->orderService->getAllOrders(10);
+            $keyword = $request->query('keyword', null);
+            $data = $this->orderService->getAllOrders(10, $keyword);
+
+            return $this->success($data, 'Thành công');
+        } catch (\Throwable $e) {
+            return $this->error($e->getMessage(), 501);
+        }
+    }
+    public function show(Request $request)
+    {
+        try {
+            $user = $request->user();
+            $keyword = $request->query('keyword', null);
+            $data = $this->orderService->getMyOrders($user->id,10,$keyword);
 
             return $this->success($data, 'Thành công');
         } catch (\Throwable $e) {
@@ -29,14 +42,19 @@ class OrdersController extends Controller
     public function store(Request $request)
     {
         try {
+            $user = $request->user(); // lấy user đang đăng nhập
+
             $validated = $request->validate([
-                'user_id' => 'required|exists:users,id',
                 'address' => 'required|string|max:255',
+                'phone'   => 'required|string|max:10',
                 'products' => 'required|array|min:1',
                 'products.*.uuid' => 'required|exists:products,uuid',
                 'products.*.quantity' => 'required|integer|min:1',
                 'products.*.unit_price' => 'required|numeric|min:0',
             ]);
+
+            // Thêm user_id vào validated data
+            $validated['user_id'] = $user->id;
 
             $order = $this->orderService->createOrderWithDetails($validated);
 

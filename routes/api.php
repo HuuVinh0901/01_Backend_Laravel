@@ -47,16 +47,18 @@ Route::group([], function () {
         Route::get('/products/{uuid}', [ProductController::class, 'getProductDetails'])
             ->middleware('permission:product.index');
         Route::post('/products', [ProductController::class, 'store'])
-            ->middleware('permission:product.create.self');
+            ->middleware('permission:product.create');
         // ORDER
         // Xem danh sách order (chỉ admin/manager)
         Route::get('/orders', [OrdersController::class, 'index'])
             ->middleware('permission:order.view');
         Route::post('/orders', [OrdersController::class, 'store'])
-            ->middleware('permission:product.create');
+            ->middleware('permission:order.create.self');
         //DANH MỤC
         Route::get('/categories', [CategoryController::class, 'index'])
             ->middleware('permission:product.create');
+        Route::get('/my-orders', [OrdersController::class, 'show'])
+            ->middleware('permission:order.view.self');
         Route::get('/categories/{id}/attributes', [CategoryController::class, 'getAttributesByCategory'])
             ->middleware('permission:product.create');
         //GIỎ HÀNG
@@ -64,6 +66,8 @@ Route::group([], function () {
             ->middleware('permission:cart.view.self');
         Route::post('/carts', [CartController::class, 'store'])
             ->middleware('permission:cart.create.self');
+        Route::delete('/cart/items/{cartItemId}', [CartController::class, 'destroy'])
+            ->middleware('permission:cart.delete.self');
         //THỐNG KÊ
         // Top người mua (admin/manager)
         Route::get('/top-purchases', [UserController::class, 'getTopBuyersByQuantity'])

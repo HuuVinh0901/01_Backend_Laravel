@@ -29,6 +29,7 @@ class PermissionSeeder extends Seeder
 
             // Quyền đơn hàng
             ['name' => 'order.view', 'label' => 'Xem đơn hàng'],
+            ['name' => 'order.view.self', 'label' => 'Xem lịch sử mua hàng của chính mình'],
             ['name' => 'order.create.self', 'label' => 'Tạo đơn hàng cho chính mình'],
             // Quyền giỏ hàng (mới)
             ['name' => 'cart.view.self', 'label' => 'Xem giỏ hàng của chính mình'],
@@ -66,25 +67,30 @@ class PermissionSeeder extends Seeder
             $permissionIds['product.index'],
             $permissionIds['order.create.self'],
             $permissionIds['order.view'],
+            $permissionIds['order.view.self'],
             $permissionIds['statistic.view'],
             $permissionIds['cart.view.self'],
             $permissionIds['cart.create.self'],
             $permissionIds['cart.update.self'],
             $permissionIds['cart.delete.self'],
+
         ]);
 
         // Member: quyền hạn giới hạn
         $member = Role::where('name', 'member')->first();
         $member->permissions()->sync([
+            $permissionIds['user.view'],
             $permissionIds['user.view.self'],
             $permissionIds['user.update.self'],
             $permissionIds['user.delete.self'],
+            $permissionIds['user.index'],
             $permissionIds['product.index'],
             $permissionIds['cart.view.self'],
             $permissionIds['cart.create.self'],
             $permissionIds['cart.update.self'],
             $permissionIds['cart.delete.self'],
             $permissionIds['order.create.self'],
+            $permissionIds['order.view.self'],
         ]);
     }
 }

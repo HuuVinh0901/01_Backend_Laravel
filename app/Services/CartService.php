@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Exceptions\InsufficientStockException;
 use App\Repositories\Interfaces\CartRepositoryInterface;
 use App\Repositories\ProductRepository;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 
 class CartService
@@ -50,7 +51,7 @@ class CartService
             }
 
             if ($product->quantity < $quantity) {
-               throw new InsufficientStockException("Chỉ còn {$product->quantity} sản phẩm thôi");
+                throw new InsufficientStockException("Chỉ còn {$product->quantity} sản phẩm thôi");
             }
 
             // Kiểm tra sản phẩm đã có trong giỏ chưa
@@ -72,6 +73,24 @@ class CartService
             }
 
             return $cart->load('items.product');
+        });
+    }
+    /**
+     * Xóa cart item
+     */
+    public function removeItem(int $userId, int $cartItemId)
+    {
+        return DB::transaction(function () use ($userId, $cartItemId) {
+            $cartItem = $this->cartRepository->findItemByIdAndUser($cartItemId, $userId);
+
+            if (!$cartItem) {
+                throw new ModelNotFoundException("Cart item không tồn tại hoặc không thuộc về user");
+            }
+
+            $this->cartRepository->deleteItem($cartItem);
+
+            // Trả về giỏ hàng mới
+            return $cartItem->cart()->with('items.product')->first();
         });
     }
 }

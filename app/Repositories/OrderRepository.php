@@ -13,7 +13,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     {
         return Orders::class;
     }
-    public function getAllWithDetails(int $perPage = 10)
+    public function getAllWithDetails(int $perPage = 10, ?string $keyword = null)
     {
         $orders = Orders::select('id', 'order_code', 'total_amount', 'address', 'user_id', 'created_at')
             ->with([
@@ -23,25 +23,34 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 },
                 'orderDetails.product:id,product_name,image'
             ])
+            ->when($keyword, function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('order_code', 'like', "%{$keyword}%")
+                        ->orWhereHas('user', function ($q2) use ($keyword) {
+                            $q2->where('name', 'like', "%{$keyword}%");
+                        });
+                });
+            })
             ->orderBy('created_at', 'desc')
             ->paginate($perPage);
 
-        $orders->getCollection()->transform(function ($order) {
-            $order->orderDetails->transform(function ($detail) {
-                if ($detail->product) {
-                    // Kiểm tra nếu image đã là URL thì giữ nguyên, nếu chưa thì thêm asset()
-                    $detail->product->image = $detail->product->image
-                        ? (filter_var($detail->product->image, FILTER_VALIDATE_URL)
-                            ? $detail->product->image
-                            : asset('storage/products/' . $detail->product->image))
-                        : asset('images/default-product.png');
-                }
-                return $detail;
-            });
-            return $order;
-        });
-
         return $orders;
+    }
+    public function getMyOrdersWithDetails(int $userId, int $perPage = 10, ?string $keyword = null)
+    {
+        return Orders::select('id', 'order_code', 'total_amount', 'address', 'user_id', 'created_at')
+            ->where('user_id', $userId)
+            ->with([
+                'orderDetails:id,order_id,product_id,quantity,unit_price,subtotal',
+                'orderDetails.product:id,product_name,image',
+            ])
+            ->when($keyword, function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->where('order_code', 'like', "%{$keyword}%");
+                });
+            })
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
     }
 
 
@@ -52,7 +61,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
      * @param string|null $keyword
      * @return \Illuminate\Support\Collection
      */
-     public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
+    public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
     {
         $query = DB::table('order_details')
             ->select(
@@ -69,7 +78,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
         if ($keyword) {
             $query->where(function ($q) use ($keyword) {
                 $q->where('products.product_name', 'like', "%{$keyword}%")
-                  ->orWhere('categories.category_name', 'like', "%{$keyword}%");
+                    ->orWhere('categories.category_name', 'like', "%{$keyword}%");
             });
         }
 
@@ -119,5 +128,4 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->limit($limit)
             ->get();
     }
-    
 }

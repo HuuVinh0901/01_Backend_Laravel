@@ -12,4 +12,5 @@ interface IBaseRepository
     public function updateByUuid(string $uuid, array $data);
     public function update(int $id, array $data);
     public function deleteByUuid(string $uuid);
+    public function deleteById(string $uuid): bool;
 }

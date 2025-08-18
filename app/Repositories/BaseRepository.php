@@ -75,4 +75,9 @@ abstract class BaseRepository implements IBaseRepository
         $model = $this->model->where('uuid', $uuid)->firstOrFail();
         return $model->delete();
     }
+    public function deleteById(string $id): bool
+    {
+       $model = $this->model->where('id', $id)->firstOrFail();
+        return $model->delete();
+    }
 }

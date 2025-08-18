@@ -20,9 +20,13 @@ class OrderService
         $this->productRepository = $productRepository;
         $this->orderDetailRepository = $orderDetailRepository;
     }
-    public function getAllOrders()
+    public function getAllOrders(int $perPage = 10, ?string $keyword = null)
     {
-        return $this->orderRepository->getAllWithDetails(10);
+         return $this->orderRepository->getAllWithDetails($perPage, $keyword);
+    }
+    public function getMyOrders(int $userId,int $perPage = 10, ?string $keyword = null)
+    {
+        return $this->orderRepository->getMyOrdersWithDetails($userId,$perPage,$keyword);
     }
     public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
     {
@@ -43,6 +47,7 @@ class OrderService
             $order = $this->orderRepository->create([
                 'user_id' => $data['user_id'],
                 'address' => $data['address'],
+                'phone' => $data['phone'],
                 'total_amount' => $totalAmount
             ]);
             Log::info($order);
