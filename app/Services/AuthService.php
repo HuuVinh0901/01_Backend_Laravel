@@ -17,16 +17,8 @@ class AuthService
     {
         $this->userRepository = $userRepository;
     }
-    public function login(array $credentials, bool $remember = false): array
+    public function generateLoginResponse(User $user): array
     {
-        $user = $this->userRepository->findByEmail($credentials['email']);
-
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.'],
-            ]);
-        }
-
         $tokenResult = $user->createToken('api_token', [], now()->addHours(2));
         $token = $tokenResult->plainTextToken;
 

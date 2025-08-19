@@ -15,12 +15,12 @@ trait ApiResponseTrait
         ], $status);
     }
 
-    protected function error(string $message = 'Error', int $status = 400, mixed $data = null): JsonResponse
+    protected function error(string $message = 'Error', int $status = 400, mixed $errors = null): JsonResponse
     {
         return response()->json([
-            'status' => $status,
+            'status'  => $status,
             'message' => $message,
-            'result' => $data,
+            'errors'  => $errors,
         ], $status);
     }
 }

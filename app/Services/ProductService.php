@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ProductService
@@ -54,7 +55,9 @@ class ProductService
     }
     public function deleteProductByUuid(string $uuid): bool
     {
+        Log::info("Prodcut");
         $product = $this->productRepository->findByUuid($uuid);
+        Log::info("Product", $product->toArray());
         if (!$product) return false;
 
         return $this->productRepository->delete($product->id);
