@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Product;
+use App\Models\User;
+use App\Observers\ProductObserver;
+use App\Observers\UserObserver;
 use App\Repositories\BaseRepository;
 use App\Repositories\CartRepository;
 use App\Repositories\CategoryRepository;
@@ -77,6 +81,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        User::observe(UserObserver::class);
+        Product::observe(ProductObserver::class);
     }
 }

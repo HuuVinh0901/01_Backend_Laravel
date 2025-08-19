@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Services\ProductService;
 use App\Traits\ApiResponseTrait;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -59,8 +60,10 @@ class ProductController extends Controller
             $this->productService->deleteProductByUuid($uuid);
 
             return $this->success(null, 'Xóa thành công');
+        } catch (ModelNotFoundException $e) {
+            return $this->error('Không tìm thấy sản phẩm', 404);
         } catch (\Throwable $e) {
-            return $this->error($e->getMessage(), 501);
+            return $this->error('Lỗi hệ thống: ' . $e->getMessage(), 500);
         }
     }
     public function getProductDetails(string $uuid)

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
@@ -78,6 +79,9 @@ Route::group([], function () {
         Route::get('/top-selling-products', [OrdersController::class, 'topSellingProducts'])
             ->middleware('permission:statistic.view');
         Route::get('/least-selling-products', [OrdersController::class, 'getLeastSellingProducts'])
+            ->middleware('permission:statistic.view');
+        // LOG
+        Route::get('/logs', [ActivityLogController::class, 'index'])
             ->middleware('permission:statistic.view');
     });
 });
