@@ -12,12 +12,9 @@ class Role extends Model
 
     protected $fillable = ['name', 'description'];
 
-    /**
-     * Many-to-many relationship to users.
-     */
     public function users()
     {
-        return $this->belongsToMany(User::class, 'user_role')->withTimestamps();
+        return $this->hasMany(User::class);
     }
     public function permissions()
     {

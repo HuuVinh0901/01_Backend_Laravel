@@ -52,19 +52,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    /**
-     * Many-to-many relationship to roles.
-     */
-    public function roles()
+    public function role()
     {
-        return $this->belongsToMany(Role::class, 'user_role')->withTimestamps();
+        return $this->belongsTo(Role::class);
     }
-    /**
-     * Check if user has a specific role by name.
-     */
+    //Role của mỗi user
     public function hasRole(string $roleName): bool
     {
-        return $this->roles()->where('name', $roleName)->exists();
+        return $this->role && $this->role->name === $roleName;
     }
     protected static function boot()
     {
@@ -91,5 +86,4 @@ class User extends Authenticatable
     {
         return $this->hasOne(Cart::class);
     }
-
 }
