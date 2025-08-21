@@ -22,11 +22,11 @@ class OrderService
     }
     public function getAllOrders(int $perPage = 10, ?string $keyword = null)
     {
-         return $this->orderRepository->getAllWithDetails($perPage, $keyword);
+        return $this->orderRepository->getAllWithDetails($perPage, $keyword);
     }
-    public function getMyOrders(int $userId,int $perPage = 10, ?string $keyword = null)
+    public function getMyOrders(int $userId, int $perPage = 10, ?string $keyword = null)
     {
-        return $this->orderRepository->getMyOrdersWithDetails($userId,$perPage,$keyword);
+        return $this->orderRepository->getMyOrdersWithDetails($userId, $perPage, $keyword);
     }
     public function getTopSellingProducts(int $limit = 10, ?string $keyword = null)
     {
@@ -42,7 +42,6 @@ class OrderService
             // Tính tổng tiền
             $totalAmount = collect($data['products'])
                 ->reduce(fn($carry, $item) => $carry + ($item['unit_price'] * $item['quantity']), 0);
-            Log::info($data);
             // Tạo đơn hàng
             $order = $this->orderRepository->create([
                 'user_id' => $data['user_id'],
@@ -50,11 +49,9 @@ class OrderService
                 'phone' => $data['phone'],
                 'total_amount' => $totalAmount
             ]);
-            Log::info($order);
             // Tạo các order detail
             foreach ($data['products'] as $product) {
                 $product_id = $this->productRepository->getIdByUuid($product['uuid']);
-                Log::info($product_id);
                 $this->orderDetailRepository->create([
                     'order_id' => $order->id,
                     'product_id' => $product_id,
@@ -62,6 +59,8 @@ class OrderService
                     'unit_price' => $product['unit_price'],
                     'subtotal' => $product['unit_price'] * $product['quantity'],
                 ]);
+                // Giảm số lượng tồn kho
+                $this->productRepository->decrementQuantity($product_id, $product['quantity']);
             }
 
             return $order->load('orderDetails');

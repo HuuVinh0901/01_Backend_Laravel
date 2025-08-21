@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             AttributeSeeder::class,
             ProductSeeder::class,
             ProductAttributeValueSeeder::class,
-            OrderSeeder::class,
+            // OrderSeeder::class,
             PermissionSeeder::class,
             CartSeeder::class,
             CartItemSeeder::class

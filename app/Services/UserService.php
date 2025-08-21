@@ -36,9 +36,12 @@ class UserService
             'roles' => $user->roles->pluck('name')->toArray(),
         ];
     }
-    public function deleteUserByUuid(string $uuid): void
+    public function deleteUserByUuid(string $uuid): bool
     {
-        $this->userRepository->deleteByUuid($uuid);
+        $user= $this->userRepository->findByUuid($uuid);
+        
+        if (!$user) return false;
+        return $this->userRepository->deleteByUuid($uuid);
     }
     public function updateUserByUuid(string $uuid, array $data)
     {
