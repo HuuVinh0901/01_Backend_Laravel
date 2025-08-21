@@ -7,6 +7,7 @@ use App\Traits\ApiResponseTrait;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -26,7 +27,7 @@ class AuthController extends Controller
             'password' => 'required|string',
             'is_remember' => 'nullable|boolean',
         ]);
-
+        Log::info($credentials);
         // [LOGIC_LOGIN_API]
         // Auth::attempt() sẽ tự động mã hóa mật khẩu, so sánh với DB,
         // và kích hoạt sự kiện Login nếu thành công. 

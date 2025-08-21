@@ -18,7 +18,7 @@ return [
      * we use this default log name.
      */
     'default_log_name' => 'default',
-
+    
     /*
      * You can specify an auth driver here that gets user models.
      * If this is null we'll use the current Laravel auth driver.
@@ -35,7 +35,7 @@ return [
      * It should implement the Spatie\Activitylog\Contracts\Activity interface
      * and extend Illuminate\Database\Eloquent\Model.
      */
-    'activity_model' => \Spatie\Activitylog\Models\Activity::class,
+    'activity_model' => \App\Models\Activity::class,
 
     /*
      * This is the name of the table that will be created by the migration and

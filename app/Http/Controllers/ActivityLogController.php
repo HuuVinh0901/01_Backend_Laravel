@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\ActivityResource;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
-use Spatie\Activitylog\Models\Activity;
+use App\Models\Activity;
+use Illuminate\Support\Facades\Log;
 
 class ActivityLogController extends Controller
 {
@@ -15,7 +16,7 @@ class ActivityLogController extends Controller
         $logs = Activity::with('causer')
             ->orderBy('created_at', 'desc')
             ->paginate(10);
-
+        Log::info($logs);
         return ActivityResource::collection($logs);
     }
 }

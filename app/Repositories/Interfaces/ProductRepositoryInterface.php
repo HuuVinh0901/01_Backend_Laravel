@@ -12,4 +12,5 @@ interface ProductRepositoryInterface extends IBaseRepository
      public function getProductDetailWithAttributes(int $productId): ?array;
      public function updateProductImage($productId, $fileName);
      public function insertAttributeValues($productId, array $attributes);
+     public function decrementQuantity(int $productId, int $quantity);
 }

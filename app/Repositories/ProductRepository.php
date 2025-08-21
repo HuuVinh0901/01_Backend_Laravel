@@ -36,7 +36,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         $products->getCollection()->transform(function ($product) {
 
             return [
-                'uuid'=>$product->uuid,
+                'uuid' => $product->uuid,
                 'product_name' => $product->product_name,
                 'category_name' => $product->category ? $product->category->category_name : null,
                 'price' => number_format($product->price, 2, '.', ''),
@@ -136,5 +136,9 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         }
 
         ProductAttributeValue::insert($values);
+    }
+    public function decrementQuantity(int $productId, int $quantity)
+    {
+        return $this->model->where('id', $productId)->decrement('quantity', $quantity);
     }
 }

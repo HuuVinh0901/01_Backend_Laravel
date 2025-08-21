@@ -20,7 +20,8 @@ class ActivityResource extends JsonResource
             'description' => $this->description,
             'subject_id' => $this->subject_id,
             'subject_type' => $this->subject_type,
-            'causer'     => $this->causer ? $this->causer->name : null, // user thực hiện
+            'causer_id'     => $this->causer ? $this->causer->id : null,
+            'causer_name' => $this->causer ? $this->causer->name : null,
             'properties' => $this->properties,
             'created_at' => $this->created_at->toDateTimeString(),
         ];
