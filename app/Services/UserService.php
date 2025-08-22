@@ -23,7 +23,7 @@ class UserService
     }
     public function getUserByUuid(string $uuid): array
     {
-        $user = $this->userRepository->findWithRolesByUuid($uuid);
+        $user = $this->userRepository->findByUuid($uuid);
 
         if (!$user) {
             throw new \Exception('Không tìm thấy người dùng');
@@ -34,7 +34,7 @@ class UserService
             'name' => $user->name,
             'user_name' => $user->user_name,
             'email' => $user->email,
-            'roles' => $user->roles->pluck('name')->toArray(),
+            'role' => $user->role->name
         ];
     }
     public function deleteUserByUuid(string $uuid): bool
@@ -55,12 +55,6 @@ class UserService
             return $user;
         });
     }
-
-
-
-
-
-
     public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null)
     {
         return $this->userRepository->getTopBuyersBySpent($limit, $keyword);
@@ -72,19 +66,18 @@ class UserService
     }
     public function getCurrentUser(Request $request)
     {
-        // Eager load roles và permissions của role đó
-        $user = $request->user()->load('roles.permissions');
+        // Eager load role và permissions của role đó
+        $user = $request->user()->load('role.permissions');
 
         return [
-            'uuid' => $user->uuid,
-            'user_name'   => $user->user_name,
-            'name'        => $user->name,
-            'email'       => $user->email,
-            'roles'       => $user->roles->pluck('name'),
-            'permissions' => $user->roles
-                ->flatMap(fn($role) => $role->permissions->pluck('name'))
-                ->unique()
-                ->values(),
+            'uuid'       => $user->uuid,
+            'user_name'  => $user->user_name,
+            'name'       => $user->name,
+            'email'      => $user->email,
+            'role'       => $user->role?->name,
+            'permissions' => $user->role
+                ? $user->role->permissions->pluck('name')->unique()->values()
+                : collect(),
         ];
     }
 }

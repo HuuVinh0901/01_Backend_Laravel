@@ -28,6 +28,7 @@ class User extends Authenticatable
         'user_name',
         'email',
         'password',
+        'role_id'
     ];
 
     /**
@@ -77,8 +78,11 @@ class User extends Authenticatable
     }
     public function hasPermission(string $permissionName): bool
     {
-        return $this->roles
-            ->flatMap(fn($role) => $role->permissions)
+        if (!$this->role) {
+            return false;
+        }
+
+        return $this->role->permissions
             ->pluck('name')
             ->contains($permissionName);
     }

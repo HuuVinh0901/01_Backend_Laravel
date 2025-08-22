@@ -38,24 +38,19 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 'name' => $user->name,
                 'user_name' => $user->user_name,
                 'email' => $user->email,
-                'role'=>$user->roles
+                'role' => $user->role,
             ];
         });
 
         return $users;
     }
-
-    public function findWithRolesByUuid(string $uuid): ?User
-    {
-        return User::with('roles')->where('uuid', $uuid)->first();
-    }
     // 1. Lấy top user mua nhiều đơn hàng nhất (tính theo số lượng sản phẩm đã mua)
     public function getTopBuyersByQuantity(int $limit = 10, ?string $keyword = null): Collection
     {
-        $query = User::select('users.id', 'users.name', 'users.email','users.uuid')
+        $query = User::select('users.id', 'users.name', 'users.email', 'users.uuid')
             ->join('orders', 'users.id', '=', 'orders.user_id')
             ->join('order_details', 'orders.id', '=', 'order_details.order_id')
-            ->groupBy('users.id', 'users.name', 'users.email','users.uuid')
+            ->groupBy('users.id', 'users.name', 'users.email', 'users.uuid')
             ->selectRaw('SUM(order_details.quantity) as total_quantity');
 
         if ($keyword) {
@@ -76,10 +71,10 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
 
     public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null): Collection
     {
-        $query = User::select('users.id', 'users.name', 'users.email','users.uuid')
+        $query = User::select('users.id', 'users.name', 'users.email', 'users.uuid')
             ->join('orders', 'users.id', '=', 'orders.user_id')
             ->join('order_details', 'orders.id', '=', 'order_details.order_id')
-            ->groupBy('users.id', 'users.name', 'users.email','users.uuid')
+            ->groupBy('users.id', 'users.name', 'users.email', 'users.uuid')
             ->selectRaw('SUM(order_details.subtotal) as total_spent');
 
         if ($keyword) {
