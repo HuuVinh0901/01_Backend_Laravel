@@ -23,7 +23,8 @@ class CheckPermission
 
         /** @var \App\Models\User $user */
         $user = auth('sanctum')->user();
-        $user->loadMissing('roles.permissions');
+        $user->loadMissing('role.permissions');
+
 
         $permissionList = explode('|', $permissions);
 

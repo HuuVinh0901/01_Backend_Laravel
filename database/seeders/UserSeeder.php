@@ -33,16 +33,10 @@ class UserSeeder extends Seeder
                 'user_name' => strtolower(str_replace(' ', '', $name)) . rand(1000, 9999),
                 'email' => strtolower(str_replace(' ', '', $name)) . '@example.com',
                 'password' => Hash::make('123456'),
+                'role_id' => $index === 0
+                    ? $roles['Admin']->id
+                    : ($index === 1 ? $roles['Manager']->id : $roles['Member']->id),
             ]);
-
-            // Gán role theo thứ tự: 1 Admin, 1 Manager, 38 Member
-            if ($index === 0) {
-                $user->roles()->attach($roles['Admin']->id);
-            } elseif ($index === 1) {
-                $user->roles()->attach($roles['Manager']->id);
-            } else {
-                $user->roles()->attach($roles['Member']->id);
-            }
         }
     }
 }

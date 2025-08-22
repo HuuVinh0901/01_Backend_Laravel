@@ -64,6 +64,7 @@ class UserController extends Controller
             'name' => 'string|max:255',
             'user_name' => 'nullable|string|min:3|max:20|unique:users,user_name,' . $uuid . ',uuid',
             'email' => 'nullable|email|unique:users,email,' . $uuid . ',uuid',
+            'role_id' => 'required|exists:roles,id',
         ]);
 
         try {

@@ -28,6 +28,7 @@ class User extends Authenticatable
         'user_name',
         'email',
         'password',
+        'role_id'
     ];
 
     /**
@@ -52,19 +53,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
-    /**
-     * Many-to-many relationship to roles.
-     */
-    public function roles()
+    public function role()
     {
-        return $this->belongsToMany(Role::class, 'user_role')->withTimestamps();
+        return $this->belongsTo(Role::class);
     }
-    /**
-     * Check if user has a specific role by name.
-     */
+    //Role của mỗi user
     public function hasRole(string $roleName): bool
     {
-        return $this->roles()->where('name', $roleName)->exists();
+        return $this->role && $this->role->name === $roleName;
     }
     protected static function boot()
     {
@@ -82,8 +78,11 @@ class User extends Authenticatable
     }
     public function hasPermission(string $permissionName): bool
     {
-        return $this->roles
-            ->flatMap(fn($role) => $role->permissions)
+        if (!$this->role) {
+            return false;
+        }
+
+        return $this->role->permissions
             ->pluck('name')
             ->contains($permissionName);
     }
@@ -91,5 +90,4 @@ class User extends Authenticatable
     {
         return $this->hasOne(Cart::class);
     }
-
 }
