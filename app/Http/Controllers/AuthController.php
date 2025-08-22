@@ -25,15 +25,13 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'email' => 'required|email',
             'password' => 'required|string',
-            'is_remember' => 'nullable|boolean',
         ]);
         Log::info($credentials);
         // [LOGIC_LOGIN_API]
         // Auth::attempt() sẽ tự động mã hóa mật khẩu, so sánh với DB,
         // và kích hoạt sự kiện Login nếu thành công. 
         // Đây là cách làm chuẩn mực của Laravel để xác thực.
-        if (!Auth::attempt($credentials, $request->boolean('is_remember'))) {
-            // Đăng nhập thất bại, ném ra ngoại lệ
+        if (!Auth::attempt($credentials)) {
             throw ValidationException::withMessages([
                 'Thông tin đăng nhập không chính xác.',
             ]);
@@ -43,7 +41,7 @@ class AuthController extends Controller
         $user = Auth::user();
 
         // Gọi service để xử lý các tác vụ khác (tạo token, v.v.)
-        $result = $this->authService->generateLoginResponse($user);
+        $result = $this->authService->generateLoginResponse($user, $request->boolean('is_remember'));
 
         return $this->success($result, 'Đăng nhập thành công');
     }
@@ -54,7 +52,7 @@ class AuthController extends Controller
                 'required',
                 'string',
                 'max:255',
-                'regex:/^[\pL\s]+$/u', 
+                'regex:/^[\pL\s]+$/u',
             ],
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
