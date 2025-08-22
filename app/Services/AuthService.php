@@ -18,13 +18,16 @@ class AuthService
     {
         $this->userRepository = $userRepository;
     }
-    public function generateLoginResponse(User $user): array
+    public function generateLoginResponse(User $user, bool $isRemember = false): array
     {
-        $tokenResult = $user->createToken('api_token', [], now()->addHours(2));
-        $token = $tokenResult->plainTextToken;
+        $expiresAt = $isRemember
+            ? now()->addDays(30)
+            : now()->addHours(2);
+        $token = $user->createToken('api_token', ['*'], $expiresAt);
+        
 
         return [
-            'token' => $token,
+            'token' => $token->plainTextToken,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role ? $user->role->name : null,
