@@ -38,6 +38,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 'name' => $user->name,
                 'user_name' => $user->user_name,
                 'email' => $user->email,
+                'role'=>$user->roles
             ];
         });
 

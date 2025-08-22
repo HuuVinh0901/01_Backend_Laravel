@@ -6,6 +6,7 @@ use App\Repositories\Interfaces\UserRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserService
@@ -38,21 +39,28 @@ class UserService
     }
     public function deleteUserByUuid(string $uuid): bool
     {
-        $user= $this->userRepository->findByUuid($uuid);
-        
+        $user = $this->userRepository->findByUuid($uuid);
+
         if (!$user) return false;
         return $this->userRepository->deleteByUuid($uuid);
     }
     public function updateUserByUuid(string $uuid, array $data)
     {
-        $user = $this->userRepository->updateByUuid($uuid, $data);
+        return DB::transaction(function () use ($uuid, $data) {
+            $user = $this->userRepository->updateByUuid($uuid, $data);
+            if (!$user) {
+                throw new NotFoundHttpException('Không tìm thấy user để cập nhật');
+            }
 
-        if (!$user) {
-            throw new NotFoundHttpException('Không tìm thấy user để cập nhật');
-        }
-
-        return $user;
+            return $user;
+        });
     }
+
+
+
+
+
+
     public function getTopBuyersBySpent(int $limit = 10, ?string $keyword = null)
     {
         return $this->userRepository->getTopBuyersBySpent($limit, $keyword);

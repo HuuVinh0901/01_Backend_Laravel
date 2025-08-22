@@ -6,6 +6,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\OrdersController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -83,5 +84,8 @@ Route::group([], function () {
         // LOG
         Route::get('/logs', [ActivityLogController::class, 'index'])
             ->middleware('permission:statistic.view');
+        //ROLE
+        Route::get('/roles', [RoleController::class, 'index'])
+            ->middleware('permission:user.create');
     });
 });

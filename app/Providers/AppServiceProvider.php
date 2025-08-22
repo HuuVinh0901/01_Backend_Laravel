@@ -15,16 +15,19 @@ use App\Repositories\Interfaces\IBaseRepository;
 use App\Repositories\Interfaces\OrderDetailRepositoryInterface;
 use App\Repositories\Interfaces\OrderRepositoryInterface;
 use App\Repositories\Interfaces\ProductRepositoryInterface;
+use App\Repositories\Interfaces\RoleRepositoryInterface;
 use App\Repositories\Interfaces\UserRepositoryInterface;
 use App\Repositories\OrderDetailRepository;
 use App\Repositories\OrderRepository;
 use App\Repositories\ProductRepository;
+use App\Repositories\RoleRepository;
 use App\Repositories\UserRepository;
 use App\Services\AuthService;
 use App\Services\CartService;
 use App\Services\CategoryService;
 use App\Services\OrderService;
 use App\Services\ProductService;
+use App\Services\RoleService;
 use App\Services\UserService;
 
 use Illuminate\Support\ServiceProvider;
@@ -47,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(OrderDetailRepositoryInterface::class, OrderDetailRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
         $this->app->bind(CartRepositoryInterface::class, CartRepository::class);
+        $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         // Services
         $this->app->bind(AuthService::class, function ($app) {
             return new AuthService($app->make(UserRepositoryInterface::class));
@@ -67,6 +71,9 @@ class AppServiceProvider extends ServiceProvider
         });
         $this->app->bind(CategoryService::class, function ($app) {
             return new CategoryService($app->make(CategoryRepositoryInterface::class));
+        });
+        $this->app->bind(RoleService::class, function ($app) {
+            return new RoleService($app->make(RoleRepositoryInterface::class));
         });
         $this->app->bind(CartService::class, function ($app) {
             return new CartService(
