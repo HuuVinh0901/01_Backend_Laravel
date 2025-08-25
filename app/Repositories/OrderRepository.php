@@ -70,6 +70,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.price',
                 'products.quantity',
                 'categories.category_name',
+                'products.uuid',
                 DB::raw('SUM(order_details.quantity) as total_sales')
             )
             ->join('products', 'products.id', '=', 'order_details.product_id')
@@ -88,7 +89,8 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'categories.category_name'
+                'categories.category_name',
+                'products.uuid'
             )
             ->orderByDesc('total_sales')
             ->limit($limit)
@@ -104,6 +106,7 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.price',
                 'products.quantity',
                 'categories.category_name',
+                'products.uuid',
                 DB::raw('SUM(order_details.quantity) as total_sales')
             )
             ->join('products', 'products.id', '=', 'order_details.product_id')
@@ -122,7 +125,8 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
                 'products.product_name',
                 'products.price',
                 'products.quantity',
-                'categories.category_name'
+                'categories.category_name',
+                'products.uuid'
             )
             ->orderBy('total_sales')
             ->limit($limit)

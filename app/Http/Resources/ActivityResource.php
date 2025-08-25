@@ -21,7 +21,7 @@ class ActivityResource extends JsonResource
             'subject_id' => $this->subject_id,
             'subject_type' => $this->subject_type,
             'causer_id'     => $this->causer ? $this->causer->id : null,
-            'causer_name' => $this->causer ? $this->causer->name : null,
+            'causer_name' => $this->causer ? $this->causer->user_name : null,
             'properties' => $this->properties,
             'created_at' => $this->created_at->toDateTimeString(),
         ];

@@ -23,14 +23,15 @@ class AuthService
         $expiresAt = $isRemember
             ? now()->addDays(30)
             : now()->addHours(2);
+
         $token = $user->createToken('api_token', ['*'], $expiresAt);
-        
 
         return [
             'token' => $token->plainTextToken,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role ? $user->role->name : null,
+            'expires_at' => $expiresAt->timestamp,
         ];
     }
     public function register(array $data): array
