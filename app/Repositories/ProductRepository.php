@@ -42,12 +42,22 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
                 'price' => number_format($product->price, 2, '.', ''),
                 'description' => $product->description,
                 'quantity' => $product->quantity,
-                'image' => $product->image
+                'image' => $product->image,
+                'updated_at' => $product->updated_at
             ];
         });
 
         return $products;
     }
+    public function updateWithOptimisticLock(int $id, array $data, $oldUpdatedAt): bool
+    {
+        $affected = Product::where('id', $id)
+            ->where('updated_at', $oldUpdatedAt) // chỉ update nếu updated_at khớp
+            ->update($data);
+
+        return $affected > 0;
+    }
+    //Update thuộc tính
     public function updateAttributeValues($productId, array $attributes)
     {
         ProductAttributeValue::where('product_id', $productId)->delete();
@@ -113,6 +123,7 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
             'description' => $product->description,
             'image' => $product->image,
             'attributes' => $attributes,
+            'updated_at' => $product->updated_at->format('Y-m-d H:i:s'),
         ];
     }
 
