@@ -21,7 +21,7 @@ class CartService
     /**
      * Lấy giỏ hàng của người dùng.
      *
-     * @param string $uuid
+     * @param string $userId
      * @return \App\Models\Cart|null
      */
     public function getCartByUser(int $userId)
@@ -32,7 +32,12 @@ class CartService
             return null;
         }
 
-        $cart->load('items.product');
+        // Load items kèm product chưa bị soft delete
+        $cart->load(['items.product' => fn($query) => $query->whereNull('deleted_at')]);
+
+        // Loại bỏ những item mà product bị soft delete
+        $cart->setRelation('items', $cart->items->filter(fn($item) => $item->product !== null)->values());
+
         return $cart;
     }
     public function addToCartByUuid(int $userId, string $productUuid, int $quantity)
