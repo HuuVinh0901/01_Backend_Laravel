@@ -39,15 +39,16 @@ class ProductController extends Controller
             'description' => 'nullable|string',
             'attributes' => 'sometimes|array',
             'image'       => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+            'updated_at'  => 'required|date',
         ]);
 
         try {
             $productData = $request->only(['quantity', 'price', 'description']);
             $imageFile   = $request->file('image');
             $attributes  = $request->input('attributes', []);
-
+            $oldUpdatedAt = $request->input('updated_at');
             $updatedProduct = $this->productService
-                ->updateProductWithAttributes($uuid, $productData, $imageFile, $attributes);
+                ->updateProductWithAttributes($uuid, $productData, $imageFile, $attributes,$oldUpdatedAt);
 
             return $this->success($updatedProduct, 'Cập nhật sản phẩm thành công');
         } catch (\Throwable $e) {

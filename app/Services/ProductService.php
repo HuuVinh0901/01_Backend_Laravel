@@ -21,9 +21,9 @@ class ProductService
         $products = $this->productRepository->searchProducts($keyword);
         return $products;
     }
-    public function updateProductWithAttributes(string $uuid, array $productData, ?UploadedFile $imageFile, array $attributes = [])
+    public function updateProductWithAttributes(string $uuid, array $productData, ?UploadedFile $imageFile, array $attributes = [], $oldUpdatedAt)
     {
-        return DB::transaction(function () use ($uuid, $productData, $imageFile, $attributes) {
+        return DB::transaction(function () use ($uuid, $productData, $imageFile, $attributes, $oldUpdatedAt) {
             // Lấy product theo UUID
             $product = $this->productRepository->findByUuid($uuid);
             if (!$product) {
@@ -42,8 +42,11 @@ class ProductService
                 $productData['image'] = $fileName;
             }
 
-            // Update product
-            $this->productRepository->update($productId, $productData);
+            // Optimistic Locking: update chỉ khi updated_at khớp
+            $updated = $this->productRepository->updateWithOptimisticLock($productId, $productData, $oldUpdatedAt);
+            if (!$updated) {
+                throw new \Exception("Sản phẩm đã bị thay đổi bởi người khác. Vui lòng tải lại và thử lại.");
+            }
 
             // Update attributes
             if (!empty($attributes)) {
@@ -53,6 +56,7 @@ class ProductService
             return $this->productRepository->getProductDetailWithAttributes($productId);
         });
     }
+
     public function deleteProductByUuid(string $uuid): bool
     {
         Log::info("Prodcut");
