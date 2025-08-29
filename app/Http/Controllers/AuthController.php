@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\AuthService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Auth\Events\Logout;
@@ -26,7 +27,15 @@ class AuthController extends Controller
             'email' => 'required|email',
             'password' => 'required|string',
         ]);
-        Log::info($credentials);
+        // Tìm user chưa soft-delete
+        $user = User::where('email', $credentials['email'])
+            ->whereNull('deleted_at')
+            ->first();
+        if (!$user) {
+            throw ValidationException::withMessages([
+                'Tài khoản không tồn tại'
+            ]);
+        }
         // [LOGIC_LOGIN_API]
         // Auth::attempt() sẽ tự động mã hóa mật khẩu, so sánh với DB,
         // và kích hoạt sự kiện Login nếu thành công. 
